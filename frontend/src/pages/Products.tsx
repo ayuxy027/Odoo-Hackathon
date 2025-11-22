@@ -1,12 +1,13 @@
 import { PageLayout } from "@/components/PageLayout";
 import { StatusBadge } from "@/components/StatusBadge";
+import { StatusDropdown } from "@/components/StatusDropdown";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, Package, Pencil, Trash2, RefreshCw, Download, MoreVertical, Check, X, Eye } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchProducts, createProduct, updateProduct, deleteProduct, updateProductStock } from "@/api/products";
+import { fetchProducts, createProduct, updateProduct, deleteProduct, updateProductStock, updateProductStatus } from "@/api/products";
 import ProductModal from "@/components/ProductModal";
 import { fetchCategories } from "@/api/categories";
 import { useToast } from "@/hooks/use-toast";
@@ -45,17 +46,17 @@ export default function Products() {
         description: "Product created successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to create product",
+        description: error instanceof Error ? error.message : "Failed to create product",
         variant: "destructive",
       });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ data, id }: { data: any; id: number }) => updateProduct(id, data),
+    mutationFn: ({ data, id }: { data: { name?: string; sku?: string; description?: string; categoryId?: number; uom?: string; price?: number; cost?: number; supplier?: string; reorderLevel?: number }; id: number }) => updateProduct(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
       setIsModalOpen(false);
@@ -65,10 +66,10 @@ export default function Products() {
         description: "Product updated successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to update product",
+        description: error instanceof Error ? error.message : "Failed to update product",
         variant: "destructive",
       });
     },
@@ -84,10 +85,10 @@ export default function Products() {
         description: "Product deleted successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to delete product",
+        description: error instanceof Error ? error.message : "Failed to delete product",
         variant: "destructive",
       });
     },
@@ -103,16 +104,34 @@ export default function Products() {
         description: "Stock updated successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to update stock",
+        description: error instanceof Error ? error.message : "Failed to update stock",
         variant: "destructive",
       });
     },
   });
 
-  const handleSubmit = async (data: any, id?: number) => {
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: "ready" | "low" | "out" }) => updateProductStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      toast({
+        title: "Success",
+        description: "Status updated successfully",
+      });
+    },
+    onError: (error: unknown) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = async (data: { name?: string; sku?: string; description?: string; categoryId?: number; uom?: string; price?: number; cost?: number; supplier?: string; reorderLevel?: number; initialStock?: number }, id?: number) => {
     if (id) {
       await updateMutation.mutateAsync({ data, id });
     } else {
@@ -120,7 +139,7 @@ export default function Products() {
     }
   };
 
-  const handleEdit = (product: any) => {
+  const handleEdit = (product: { id: number; name: string; sku: string; category: string; stock: number; unit: string; status: "ready" | "low" | "out"; reorderLevel?: number }) => {
     setEditingProduct(product);
     setIsModalOpen(true);
   };
@@ -139,7 +158,7 @@ export default function Products() {
     }
   };
 
-  const handleStockEdit = (product: any) => {
+  const handleStockEdit = (product: { id: number; stock: number }) => {
     setEditingStockId(product.id);
     setStockValue(product.stock);
   };
@@ -159,6 +178,10 @@ export default function Products() {
   const handleStockCancel = () => {
     setEditingStockId(null);
     setStockValue(0);
+  };
+
+  const handleStatusChange = (id: number, newStatus: "ready" | "low" | "out") => {
+    statusMutation.mutate({ id, status: newStatus });
   };
 
   const handleRefresh = () => {
@@ -414,7 +437,11 @@ export default function Products() {
                           )}
                         </td>
                         <td className="py-4 px-4 text-center">
-                          <StatusBadge status={product.status} />
+                          <StatusDropdown
+                            currentStatus={product.status}
+                            onStatusChange={(newStatus) => handleStatusChange(product.id, newStatus)}
+                            statuses={['ready', 'low', 'out']}
+                          />
                         </td>
                         <td className="py-4 px-4 text-right">
                           <div className="flex items-center gap-2 justify-end">

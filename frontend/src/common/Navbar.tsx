@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import logo from "@/assets/logo.png";
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const location = useLocation();
 
   const toggleMenu = () => {
@@ -45,6 +46,20 @@ export const Navbar = () => {
     return group.some((item) => isActive(item.to));
   };
 
+  const handleDropdownEnter = (dropdown: string) => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setOpenDropdown(dropdown);
+  };
+
+  const handleDropdownLeave = () => {
+    closeTimeoutRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 150); // Small delay to allow moving to dropdown
+  };
+
   return (
     <header className="flex items-center justify-center px-4 sm:px-6 py-3 md:py-4 shadow-sm max-w-7xl rounded-full mx-auto w-full bg-white relative z-50">
       {/* Logo */}
@@ -76,34 +91,39 @@ export const Navbar = () => {
 
         {/* Inventory Dropdown */}
         <div
-          className="relative group"
-          onMouseEnter={() => setOpenDropdown("inventory")}
-          onMouseLeave={() => setOpenDropdown(null)}
+          className="relative"
+          onMouseEnter={() => handleDropdownEnter("inventory")}
+          onMouseLeave={handleDropdownLeave}
         >
           <button
             type="button"
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${isInGroup(navGroups.inventory)
-              ? "bg-indigo-600 text-white"
-              : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1 ${isInGroup(navGroups.inventory)
+                ? "bg-indigo-600 text-white"
+                : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
               }`}
           >
             Inventory
-            <ChevronDown className={`w-4 h-4 transition-transform ${openDropdown === "inventory" ? "rotate-180" : ""}`} />
+            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === "inventory" ? "rotate-180" : ""}`} />
           </button>
           {openDropdown === "inventory" && (
             <div
-              className="absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100]"
-              onMouseEnter={() => setOpenDropdown("inventory")}
-              onMouseLeave={() => setOpenDropdown(null)}
+              className="absolute top-full left-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100] transition-opacity duration-200"
+              onMouseEnter={() => handleDropdownEnter("inventory")}
+              onMouseLeave={handleDropdownLeave}
             >
               {navGroups.inventory.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  onClick={() => setOpenDropdown(null)}
-                  className={`block px-4 py-2 text-sm transition-colors ${isActive(link.to)
-                    ? "bg-indigo-50 text-indigo-600 font-medium"
-                    : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
+                  onClick={() => {
+                    setOpenDropdown(null);
+                    if (closeTimeoutRef.current) {
+                      clearTimeout(closeTimeoutRef.current);
+                    }
+                  }}
+                  className={`block px-4 py-2 text-sm transition-colors duration-150 ${isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
                     }`}
                 >
                   {link.label}
@@ -115,34 +135,39 @@ export const Navbar = () => {
 
         {/* System Dropdown */}
         <div
-          className="relative group"
-          onMouseEnter={() => setOpenDropdown("system")}
-          onMouseLeave={() => setOpenDropdown(null)}
+          className="relative"
+          onMouseEnter={() => handleDropdownEnter("system")}
+          onMouseLeave={handleDropdownLeave}
         >
           <button
             type="button"
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${isInGroup(navGroups.system)
-              ? "bg-indigo-600 text-white"
-              : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1 ${isInGroup(navGroups.system)
+                ? "bg-indigo-600 text-white"
+                : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
               }`}
           >
             System
-            <ChevronDown className={`w-4 h-4 transition-transform ${openDropdown === "system" ? "rotate-180" : ""}`} />
+            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === "system" ? "rotate-180" : ""}`} />
           </button>
           {openDropdown === "system" && (
             <div
-              className="absolute top-full left-0 mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100]"
-              onMouseEnter={() => setOpenDropdown("system")}
-              onMouseLeave={() => setOpenDropdown(null)}
+              className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100] transition-opacity duration-200"
+              onMouseEnter={() => handleDropdownEnter("system")}
+              onMouseLeave={handleDropdownLeave}
             >
               {navGroups.system.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  onClick={() => setOpenDropdown(null)}
-                  className={`block px-4 py-2 text-sm transition-colors ${isActive(link.to)
-                    ? "bg-indigo-50 text-indigo-600 font-medium"
-                    : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
+                  onClick={() => {
+                    setOpenDropdown(null);
+                    if (closeTimeoutRef.current) {
+                      clearTimeout(closeTimeoutRef.current);
+                    }
+                  }}
+                  className={`block px-4 py-2 text-sm transition-colors duration-150 ${isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
                     }`}
                 >
                   {link.label}
