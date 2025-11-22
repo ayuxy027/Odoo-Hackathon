@@ -11,6 +11,14 @@ import {
     XCircle,
     AlertCircle,
     Clock,
+    Settings,
+    ShoppingCart,
+    Truck,
+    Package,
+    ArrowRightLeft,
+    Wrench,
+    History,
+    Tag
 } from "lucide-react";
 
 const Health = () => {
@@ -41,6 +49,31 @@ const Health = () => {
                 return <XCircle className="w-5 h-5" />;
             default:
                 return <Activity className="w-5 h-5" />;
+        }
+    };
+
+    const getServiceIcon = (serviceName: string) => {
+        switch (serviceName.toLowerCase()) {
+            case 'products service':
+                return <Package className="w-6 h-6" />;
+            case 'receipts service':
+                return <ShoppingCart className="w-6 h-6" />;
+            case 'deliveries service':
+                return <Truck className="w-6 h-6" />;
+            case 'transfers service':
+                return <ArrowRightLeft className="w-6 h-6" />;
+            case 'adjustments service':
+                return <Wrench className="w-6 h-6" />;
+            case 'move history service':
+                return <History className="w-6 h-6" />;
+            case 'dashboard service':
+                return <Activity className="w-6 h-6" />;
+            case 'categories service':
+                return <Tag className="w-6 h-6" />;
+            case 'health service':
+                return <Settings className="w-6 h-6" />;
+            default:
+                return <Server className="w-6 h-6" />;
         }
     };
 
@@ -119,6 +152,7 @@ const Health = () => {
                     </div>
                 </Card>
 
+                {/* Core Infrastructure Services */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Card className="p-6 hover:shadow-lg transition-shadow bg-white/95 backdrop-blur-sm border-gray-200">
                         <div className="flex items-start justify-between mb-4">
@@ -218,36 +252,87 @@ const Health = () => {
                     </Card>
                 </div>
 
-                <Card className="p-6 bg-indigo-50 border-indigo-200 shadow-lg">
+                {/* Individual Service Status */}
+                <div>
+                    <h2 className="text-2xl font-semibold text-gray-900 mb-6">Individual Services Status</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {data?.systems?.services?.details && Object.entries(data.systems.services.details).map(([key, service]) => (
+                            <Card key={key} className="p-6 hover:shadow-lg transition-shadow bg-white/95 backdrop-blur-sm border-gray-200">
+                                <div className="flex items-start justify-between mb-4">
+                                    <div className="flex items-center gap-3">
+                                        <div
+                                            className={`p-3 rounded-lg ${getStatusColor(service.status)
+                                                }`}
+                                        >
+                                            {getServiceIcon(service.name)}
+                                        </div>
+                                        <div>
+                                            <h3 className="text-lg font-semibold text-gray-900">
+                                                {service.name}
+                                            </h3>
+                                            <p className="text-sm text-gray-600">
+                                                {service.description}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(service.status)
+                                            }`}
+                                    >
+                                        {service.status.toUpperCase()}
+                                    </span>
+                                </div>
+                                <div className="space-y-2 text-sm text-gray-700">
+                                    <div className="flex justify-between">
+                                        <span className="font-medium">Version:</span>
+                                        <span className="text-gray-600">{service.version}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="font-medium">Uptime:</span>
+                                        <span className="text-gray-600">
+                                            {(service.uptime as number).toFixed(2)}s
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="font-medium">Status:</span>
+                                        <span className="text-gray-600 capitalize">{service.status}</span>
+                                    </div>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+
+                <Card className="p-6 bg-gradient-to-r from-indigo-50 to-blue-50 border-indigo-200 shadow-lg">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="p-3 rounded-lg bg-indigo-100 text-indigo-600">
                             <Activity className="w-6 h-6" />
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold text-gray-900">
-                                Frontend Application
+                                Application Runtime
                             </h3>
                             <p className="text-sm text-gray-600">
-                                React + Vite + TypeScript
+                                Inventory Management System
                             </p>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
                             <p className="font-medium text-gray-700">Framework</p>
-                            <p className="text-gray-600">React 19.2.0</p>
+                            <p className="text-gray-600">React 19 + Node.js</p>
                         </div>
                         <div>
-                            <p className="font-medium text-gray-700">Build Tool</p>
-                            <p className="text-gray-600">Vite 7.2.4</p>
+                            <p className="font-medium text-gray-700">Database</p>
+                            <p className="text-gray-600">SQLite + better-sqlite3</p>
                         </div>
                         <div>
                             <p className="font-medium text-gray-700">Styling</p>
-                            <p className="text-gray-600">Tailwind CSS 4</p>
+                            <p className="text-gray-600">Tailwind CSS + Radix UI</p>
                         </div>
                         <div>
-                            <p className="font-medium text-gray-700">Port</p>
-                            <p className="text-gray-600">:5173</p>
+                            <p className="font-medium text-gray-700">Environment</p>
+                            <p className="text-gray-600">Development</p>
                         </div>
                     </div>
                 </Card>
@@ -255,27 +340,34 @@ const Health = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-white/95 backdrop-blur-sm border-gray-200">
                         <div className="text-3xl font-bold text-indigo-600 mb-2">
-                            {data
-                                ? data.systems.api.status === "up" &&
-                                    data.systems.database.status === "up"
-                                    ? "100%"
-                                    : "50%"
-                                : "0%"}
+                            {data?.systems?.services?.details ?
+                              Object.values(data.systems.services.details)
+                                .filter(svc => svc.status === 'up').length :
+                              '0'}
                         </div>
-                        <p className="text-sm text-gray-600 font-medium">
-                            System Availability
-                        </p>
-                    </Card>
-                    <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-white/95 backdrop-blur-sm border-gray-200">
-                        <div className="text-3xl font-bold text-green-600 mb-2">2</div>
                         <p className="text-sm text-gray-600 font-medium">
                             Active Services
                         </p>
                     </Card>
                     <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-white/95 backdrop-blur-sm border-gray-200">
-                        <div className="text-3xl font-bold text-blue-600 mb-2">10s</div>
+                        <div className="text-3xl font-bold text-red-600 mb-2">
+                            {data?.systems?.services?.details ?
+                              Object.values(data.systems.services.details)
+                                .filter(svc => svc.status === 'down').length :
+                              '0'}
+                        </div>
                         <p className="text-sm text-gray-600 font-medium">
-                            Auto-refresh Interval
+                            Failed Services
+                        </p>
+                    </Card>
+                    <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-white/95 backdrop-blur-sm border-gray-200">
+                        <div className="text-3xl font-bold text-blue-600 mb-2">
+                            {data?.systems?.services?.details ?
+                              Object.keys(data.systems.services.details).length :
+                              '0'}
+                        </div>
+                        <p className="text-sm text-gray-600 font-medium">
+                            Total Services
                         </p>
                     </Card>
                 </div>

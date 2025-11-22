@@ -1,8 +1,9 @@
 interface StatusBadgeProps {
   status: "draft" | "waiting" | "ready" | "done" | "canceled" | "low" | "out";
+  size?: "sm" | "default";
 }
 
-export function StatusBadge({ status }: StatusBadgeProps) {
+export function StatusBadge({ status, size = "default" }: StatusBadgeProps) {
   const variants = {
     draft: "bg-muted text-muted-foreground border border-border",
     waiting: "bg-warning/10 text-warning border border-warning/30",
@@ -23,9 +24,11 @@ export function StatusBadge({ status }: StatusBadgeProps) {
     out: "Out of Stock",
   };
 
+  const sizeClasses = size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs";
+
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[status]} shadow-matte`}
+      className={`inline-flex items-center rounded-full font-medium ${variants[status]} shadow-matte ${sizeClasses}`}
     >
       {labels[status]}
     </span>

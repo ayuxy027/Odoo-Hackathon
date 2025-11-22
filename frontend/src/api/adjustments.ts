@@ -22,6 +22,15 @@ export interface CreateAdjustmentRequest {
   reason: string;
 }
 
+export interface UpdateAdjustmentRequest {
+  productId?: number;
+  location?: string;
+  oldQty?: number;
+  newQty?: number;
+  reason?: string;
+  status?: "draft" | "waiting" | "ready" | "done";
+}
+
 export async function fetchAdjustments(): Promise<StockAdjustment[]> {
   const response = await fetch(`${API_BASE}/api/adjustments`);
   if (!response.ok) {
@@ -42,7 +51,7 @@ export async function createAdjustment(data: CreateAdjustmentRequest): Promise<S
   return response.json();
 }
 
-export async function updateAdjustment(id: number, data: Partial<CreateAdjustmentRequest>): Promise<StockAdjustment> {
+export async function updateAdjustment(id: number, data: UpdateAdjustmentRequest): Promise<StockAdjustment> {
   const response = await fetch(`${API_BASE}/api/adjustments/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },

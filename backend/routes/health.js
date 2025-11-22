@@ -199,6 +199,76 @@ router.get('/health', (req, res) => {
     }
   }
 
+  // Individual service statuses for granular detail
+  systems.services = {
+    status: 'ok', // Overall service status
+    details: {
+      products: {
+        status: endpointChecks.products.status,
+        name: 'Products Service',
+        description: 'Manages product information and inventory levels',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      receipts: {
+        status: endpointChecks.receipts.status,
+        name: 'Receipts Service',
+        description: 'Handles incoming stock from suppliers',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      deliveries: {
+        status: endpointChecks.deliveries.status,
+        name: 'Deliveries Service',
+        description: 'Manages outgoing stock to customers',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      transfers: {
+        status: endpointChecks.transfers.status,
+        name: 'Transfers Service',
+        description: 'Handles internal warehouse transfers',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      adjustments: {
+        status: endpointChecks.adjustments.status,
+        name: 'Adjustments Service',
+        description: 'Manages stock corrections and adjustments',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      'move-history': {
+        status: endpointChecks['move-history'].status,
+        name: 'Move History Service',
+        description: 'Keeps track of all inventory movements',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      dashboard: {
+        status: endpointChecks.dashboard.status,
+        name: 'Dashboard Service',
+        description: 'Provides real-time KPIs and analytics',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      categories: {
+        status: endpointChecks.categories.status,
+        name: 'Categories Service',
+        description: 'Manages product categorization',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      },
+      health: {
+        status: endpointChecks.health.status,
+        name: 'Health Service',
+        description: 'Monitors system status and performance',
+        version: process.env.npm_package_version || '1.0.0',
+        uptime: process.uptime()
+      }
+    }
+  }
+
   // Overall status based on critical components
   const overallStatus = dbStatus === 'up' && schemaStatus === 'up' && appStatus === 'up' ? 'ok' : 'degraded'
 

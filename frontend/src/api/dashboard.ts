@@ -19,6 +19,7 @@ export interface RecentActivity {
 }
 
 export interface LowStockItem {
+  id: number;
   name: string;
   current: number;
   minimum: number;

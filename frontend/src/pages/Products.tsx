@@ -3,22 +3,32 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, Package, Pencil, Trash2 } from "lucide-react";
+import { Plus, Search, Filter, Package, Pencil, Trash2, RefreshCw, Download, MoreVertical, Check, X, Eye } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchProducts, createProduct, updateProduct, deleteProduct, updateProductStock } from "@/api/products";
 import ProductModal from "@/components/ProductModal";
 import { fetchCategories } from "@/api/categories";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 export default function Products() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingStockId, setEditingStockId] = useState<number | null>(null);
   const [stockValue, setStockValue] = useState<number>(0);
+  const [selectedProducts, setSelectedProducts] = useState<number[]>([]);
 
-  const { data: products, isLoading, error } = useQuery({
+  const { data: products, isLoading, error, refetch } = useQuery({
     queryKey: ['products'],
     queryFn: fetchProducts,
   });
@@ -74,6 +84,7 @@ export default function Products() {
     mutationFn: deleteProduct,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      setSelectedProducts([]);
       toast({
         title: "Success",
         description: "Product deleted successfully",
@@ -126,6 +137,14 @@ export default function Products() {
     }
   };
 
+  const handleBulkDelete = () => {
+    if (selectedProducts.length === 0) return;
+    if (window.confirm(`Are you sure you want to delete ${selectedProducts.length} product(s)?"`)) {
+      selectedProducts.forEach(id => deleteMutation.mutate(id));
+      setSelectedProducts([]);
+    }
+  };
+
   const handleStockEdit = (product: any) => {
     setEditingStockId(product.id);
     setStockValue(product.stock);
@@ -148,10 +167,39 @@ export default function Products() {
     setStockValue(0);
   };
 
-  const filteredProducts = products?.filter((product) =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.sku.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const handleRefresh = () => {
+    refetch();
+    toast({
+      title: "Refreshed",
+      description: "Products list updated",
+    });
+  };
+
+  const handleSelectAll = () => {
+    if (selectedProducts.length === filteredProducts.length) {
+      setSelectedProducts([]);
+    } else {
+      setSelectedProducts(filteredProducts.map(p => p.id));
+    }
+  };
+
+  const handleSelectProduct = (id: number) => {
+    if (selectedProducts.includes(id)) {
+      setSelectedProducts(selectedProducts.filter(p => p !== id));
+    } else {
+      setSelectedProducts([...selectedProducts, id]);
+    }
+  };
+
+  const filteredProducts = products?.filter((product) => {
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.sku.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === "all" || product.status === statusFilter;
+    const matchesCategory = categoryFilter === "all" || product.category === categoryFilter;
+    return matchesSearch && matchesStatus && matchesCategory;
+  }) || [];
+
+  const uniqueCategories = Array.from(new Set(products?.map(p => p.category).filter(Boolean) || []));
 
   if (isLoading) {
     return (
@@ -176,29 +224,46 @@ export default function Products() {
   return (
     <PageLayout>
       <div className="space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-4xl font-bold text-gray-900 animate-fade-in">
               Products
             </h1>
             <p className="text-gray-600 mt-2">Manage your inventory items</p>
           </div>
-          <Button
-            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
-            onClick={() => {
-              setEditingProduct(null);
-              setIsModalOpen(true);
-            }}
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            Add Product
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              onClick={handleRefresh}
+              className="gap-2 border-gray-200 hover:bg-gray-50"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 border-gray-200 hover:bg-gray-50"
+            >
+              <Download className="w-4 h-4" />
+              Export
+            </Button>
+            <Button
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
+              onClick={() => {
+                setEditingProduct(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Add Product
+            </Button>
+          </div>
         </div>
 
         <Card className="border border-gray-200 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg">
           <div className="p-6">
-            <div className="flex gap-4 mb-6">
-              <div className="flex-1 relative">
+            <div className="flex gap-4 mb-6 flex-wrap">
+              <div className="flex-1 relative min-w-[200px]">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <Input
                   placeholder="Search products by name or SKU..."
@@ -207,16 +272,72 @@ export default function Products() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <Button variant="outline" className="gap-2 border-gray-200 hover:bg-gray-50 text-gray-700">
-                <Filter className="w-4 h-4" />
-                Filters
-              </Button>
+              <div className="relative">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-4 py-2 border border-gray-200 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none pr-8"
+                >
+                  <option value="all">All Status</option>
+                  <option value="ready">Ready</option>
+                  <option value="low">Low Stock</option>
+                  <option value="out">Out of Stock</option>
+                </select>
+                <Filter className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              </div>
+              <div className="relative">
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="px-4 py-2 border border-gray-200 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none pr-8"
+                >
+                  <option value="all">All Categories</option>
+                  {uniqueCategories.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+                <Filter className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              </div>
             </div>
+
+            {selectedProducts.length > 0 && (
+              <div className="mb-4 p-3 bg-indigo-50 border border-indigo-200 rounded-lg flex items-center justify-between">
+                <span className="text-sm font-medium text-indigo-900">
+                  {selectedProducts.length} product(s) selected
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleBulkDelete}
+                    className="text-red-600 border-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-4 h-4 mr-1" />
+                    Delete Selected
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSelectedProducts([])}
+                  >
+                    Clear Selection
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-200">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 w-12">
+                      <input
+                        type="checkbox"
+                        checked={selectedProducts.length === filteredProducts.length && filteredProducts.length > 0}
+                        onChange={handleSelectAll}
+                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                    </th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Product</th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">SKU</th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Category</th>
@@ -228,8 +349,10 @@ export default function Products() {
                 <tbody>
                   {filteredProducts.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500">
-                        {searchTerm ? "No products found matching your search" : "No products yet. Create your first product!"}
+                      <td colSpan={7} className="py-8 text-center text-gray-500">
+                        {searchTerm || statusFilter !== "all" || categoryFilter !== "all" 
+                          ? "No products found matching your filters" 
+                          : "No products yet. Create your first product!"}
                       </td>
                     </tr>
                   ) : (
@@ -238,6 +361,14 @@ export default function Products() {
                         key={product.id}
                         className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
                       >
+                        <td className="py-4 px-4">
+                          <input
+                            type="checkbox"
+                            checked={selectedProducts.includes(product.id)}
+                            onChange={() => handleSelectProduct(product.id)}
+                            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+                        </td>
                         <td className="py-4 px-4">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center border border-indigo-200">
@@ -266,16 +397,17 @@ export default function Products() {
                               <Button
                                 size="sm"
                                 onClick={() => handleStockSave(product.id)}
-                                className="bg-green-600 hover:bg-green-700 text-white"
+                                className="bg-green-600 hover:bg-green-700 text-white h-7 px-2"
                               >
-                                Save
+                                <Check className="w-3 h-3" />
                               </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={handleStockCancel}
+                                className="h-7 px-2"
                               >
-                                Cancel
+                                <X className="w-3 h-3" />
                               </Button>
                             </div>
                           ) : (
@@ -300,14 +432,35 @@ export default function Products() {
                             >
                               <Pencil className="w-4 h-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-red-600 hover:text-red-800 hover:bg-red-50"
-                              onClick={() => handleDelete(product.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                                >
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-48">
+                                <DropdownMenuItem onClick={() => handleEdit(product)}>
+                                  <Pencil className="w-4 h-4 mr-2" />
+                                  Edit Product
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleStockEdit(product)}>
+                                  <Package className="w-4 h-4 mr-2" />
+                                  Update Stock
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem 
+                                  onClick={() => handleDelete(product.id)}
+                                  className="text-red-600 focus:text-red-600"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete Product
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </td>
                       </tr>

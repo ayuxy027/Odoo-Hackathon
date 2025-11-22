@@ -73,6 +73,7 @@ router.get('/dashboard/recent-activity', (req, res) => {
   try {
     const recentActivity = db.prepare(`
       SELECT 
+        sd.id,
         CASE 
           WHEN dt.name = 'receipt' THEN 'Receipt'
           WHEN dt.name = 'delivery' THEN 'Delivery'
@@ -88,7 +89,7 @@ router.get('/dashboard/recent-activity', (req, res) => {
       JOIN document_types dt ON sd.document_type_id = dt.id
       JOIN statuses s ON sd.status_id = s.id
       LEFT JOIN stock_document_items sdi ON sd.id = sdi.document_id
-      WHERE dt.name IN ('receipt', 'delivery')
+      WHERE dt.name IN ('receipt', 'delivery', 'transfer', 'adjustment')
       GROUP BY sd.id
       ORDER BY sd.created_at DESC
       LIMIT 10
@@ -106,6 +107,7 @@ router.get('/dashboard/low-stock-items', (req, res) => {
   try {
     const lowStockItems = db.prepare(`
       SELECT 
+        p.id,
         p.name,
         s.quantity as current,
         p.reorder_level as minimum,

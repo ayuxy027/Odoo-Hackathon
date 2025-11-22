@@ -4,20 +4,28 @@ import { StatusDropdown } from "@/components/StatusDropdown";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, ArrowRightLeft, Pencil, Trash2 } from "lucide-react";
+import { Plus, Search, Filter, ArrowRightLeft, Pencil, Trash2, RefreshCw, Download, MoreVertical, CheckCircle2, Copy, Eye } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchTransfers, createTransfer, updateTransfer, deleteTransfer, validateTransfer } from "@/api/transfers";
 import { fetchProducts } from "@/api/products";
 import TransferModal from "@/components/TransferModal";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 export default function InternalTransfers() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
-  const { data: transfers, isLoading: transfersLoading, error: transfersError } = useQuery({
+  const { data: transfers, isLoading: transfersLoading, error: transfersError, refetch } = useQuery({
     queryKey: ['transfers'],
     queryFn: fetchTransfers,
   });
@@ -109,9 +117,10 @@ export default function InternalTransfers() {
     mutationFn: validateTransfer,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transfers'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       toast({
         title: "Success",
-        description: "Transfer validated successfully",
+        description: "Transfer validated successfully. Stock levels updated.",
       });
     },
     onError: (error: any) => {
@@ -152,11 +161,30 @@ export default function InternalTransfers() {
     statusMutation.mutate({ id, status: newStatus });
   };
 
-  const filteredTransfers = transfers?.filter((transfer) =>
-    transfer.ref.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    transfer.source.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    transfer.destination.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const handleDuplicate = (transfer: any) => {
+    const duplicatedTransfer = {
+      ...transfer,
+      ref: `${transfer.ref}-COPY`,
+    };
+    setEditingTransfer(duplicatedTransfer);
+    setIsModalOpen(true);
+  };
+
+  const handleRefresh = () => {
+    refetch();
+    toast({
+      title: "Refreshed",
+      description: "Transfers list updated",
+    });
+  };
+
+  const filteredTransfers = transfers?.filter((transfer) => {
+    const matchesSearch = transfer.ref.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      transfer.source.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      transfer.destination.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === "all" || transfer.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  }) || [];
 
   if (transfersLoading || productsLoading) {
     return (
@@ -181,29 +209,46 @@ export default function InternalTransfers() {
   return (
     <PageLayout>
       <div className="space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-4xl font-bold text-gray-900 animate-fade-in">
               Internal Transfers
             </h1>
             <p className="text-gray-600 mt-2">Transfer stock between locations</p>
           </div>
-          <Button
-            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
-            onClick={() => {
-              setEditingTransfer(null);
-              setIsModalOpen(true);
-            }}
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            New Transfer
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              onClick={handleRefresh}
+              className="gap-2 border-gray-200 hover:bg-gray-50"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 border-gray-200 hover:bg-gray-50"
+            >
+              <Download className="w-4 h-4" />
+              Export
+            </Button>
+            <Button
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
+              onClick={() => {
+                setEditingTransfer(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              New Transfer
+            </Button>
+          </div>
         </div>
 
         <Card className="border border-gray-200 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg">
           <div className="p-6">
-            <div className="flex gap-4 mb-6">
-              <div className="flex-1 relative">
+            <div className="flex gap-4 mb-6 flex-wrap">
+              <div className="flex-1 relative min-w-[200px]">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <Input
                   placeholder="Search transfers by reference or location..."
@@ -212,10 +257,20 @@ export default function InternalTransfers() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <Button variant="outline" className="gap-2 border-gray-200 hover:bg-gray-50 text-gray-700">
-                <Filter className="w-4 h-4" />
-                Filters
-              </Button>
+              <div className="relative">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-4 py-2 border border-gray-200 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none pr-8"
+                >
+                  <option value="all">All Status</option>
+                  <option value="draft">Draft</option>
+                  <option value="waiting">Waiting</option>
+                  <option value="ready">Ready</option>
+                  <option value="done">Done</option>
+                </select>
+                <Filter className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -235,7 +290,9 @@ export default function InternalTransfers() {
                   {filteredTransfers.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-gray-500">
-                        {searchTerm ? "No transfers found matching your search" : "No transfers yet. Create your first transfer!"}
+                        {searchTerm || statusFilter !== "all" 
+                          ? "No transfers found matching your filters" 
+                          : "No transfers yet. Create your first transfer!"}
                       </td>
                     </tr>
                   ) : (
@@ -261,6 +318,7 @@ export default function InternalTransfers() {
                           <StatusDropdown
                             currentStatus={transfer.status}
                             onStatusChange={(newStatus) => handleStatusChange(transfer.id, newStatus)}
+                            statuses={['draft', 'waiting', 'ready', 'done']}
                             disabled={transfer.status === 'done'}
                           />
                         </td>
@@ -274,29 +332,56 @@ export default function InternalTransfers() {
                                 className="text-green-600 border-green-600 hover:bg-green-50"
                                 onClick={() => handleValidate(transfer.id)}
                               >
+                                <CheckCircle2 className="w-4 h-4 mr-1" />
                                 Validate
                               </Button>
                             )}
-                            {transfer.status === 'draft' && (
-                              <>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
-                                  onClick={() => handleEdit(transfer)}
+                                  className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
                                 >
-                                  <Pencil className="w-4 h-4" />
+                                  <MoreVertical className="w-4 h-4" />
                                 </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-red-600 hover:text-red-800 hover:bg-red-50"
-                                  onClick={() => handleDelete(transfer.id)}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </>
-                            )}
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-48">
+                                {transfer.status === 'draft' && (
+                                  <>
+                                    <DropdownMenuItem onClick={() => handleEdit(transfer)}>
+                                      <Pencil className="w-4 h-4 mr-2" />
+                                      Edit Transfer
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleValidate(transfer.id)}>
+                                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                                      Validate
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                  </>
+                                )}
+                                <DropdownMenuItem onClick={() => handleDuplicate(transfer)}>
+                                  <Copy className="w-4 h-4 mr-2" />
+                                  Duplicate
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Eye className="w-4 h-4 mr-2" />
+                                  View Details
+                                </DropdownMenuItem>
+                                {transfer.status === 'draft' && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem 
+                                      onClick={() => handleDelete(transfer.id)}
+                                      className="text-red-600 focus:text-red-600"
+                                    >
+                                      <Trash2 className="w-4 h-4 mr-2" />
+                                      Delete Transfer
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </td>
                       </tr>
