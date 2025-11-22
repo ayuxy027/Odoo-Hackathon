@@ -1,39 +1,7 @@
 import { Link } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-const leaders = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/flagged/photo-1573740144655-bbb6e88fb18a?q=80&w=735&auto=format&fit=crop",
-    alt: "Business leader 1",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?q=80&w=687&auto=format&fit=crop",
-    alt: "Business leader 2",
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=687&auto=format&fit=crop",
-    alt: "Business leader 3",
-  },
-  {
-    id: 4,
-    image:
-      "https://images.unsplash.com/photo-1546961329-78bef0414d7c?q=80&w=687&auto=format&fit=crop",
-    alt: "Business leader 4",
-  },
-  {
-    id: 5,
-    image:
-      "https://images.unsplash.com/photo-1639149888905-fb39731f2e6c?q=80&w=764&auto=format&fit=crop",
-    alt: "Business leader 5",
-  },
-]
+import { FeatureBentoGrid } from "./FeatureBentoGrid"
 
 export const HeroSection = () => {
   return (
@@ -66,7 +34,7 @@ export const HeroSection = () => {
       </p>
 
       {/* CTA Button */}
-      <div className="mt-8">
+      <div className="mt-8 mb-20">
         <Link to="/about">
           <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-6 text-base font-semibold rounded-lg shadow-lg transition-all">
             Start Managing Inventory
@@ -74,34 +42,9 @@ export const HeroSection = () => {
         </Link>
       </div>
 
-      {/* Leader Images */}
-      <div
-        aria-label="Trusted by industry leaders"
-        className="mt-16 flex max-md:overflow-x-auto gap-6 max-w-5xl w-full pb-6 justify-center"
-      >
-        {leaders.map((leader) => (
-          <img
-            key={leader.id}
-            alt={leader.alt}
-            className="w-36 h-44 hover:-translate-y-2 transition-transform duration-300 rounded-xl object-cover shrink-0 shadow-md hover:shadow-xl"
-            height="176"
-            src={leader.image}
-            width="144"
-          />
-        ))}
-      </div>
-
-      {/* Trust Badge */}
-      <div className="mt-8 mb-16 text-center">
-        <p className="text-sm text-gray-500 mb-4">
-          Trusted by 500+ businesses worldwide
-        </p>
-        <div className="flex items-center justify-center gap-8 flex-wrap opacity-60">
-          <div className="text-2xl font-bold text-gray-400">Company A</div>
-          <div className="text-2xl font-bold text-gray-400">Company B</div>
-          <div className="text-2xl font-bold text-gray-400">Company C</div>
-          <div className="text-2xl font-bold text-gray-400">Company D</div>
-        </div>
+      {/* Feature Bento Grid */}
+      <div className="w-full mb-24">
+        <FeatureBentoGrid />
       </div>
     </main>
   )
