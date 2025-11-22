@@ -1,7 +1,5 @@
-import Dashboard from "./Dashboard";
-
 const Index = () => {
-  return <Dashboard />;
+  return null;
 };
 
 export default Index;

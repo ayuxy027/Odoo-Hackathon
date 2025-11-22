@@ -41,7 +41,7 @@ export const deliveries = [
 
 // Sidebar navigation items (only the data, not styling)
 export const mainItems = [
-  { title: "Dashboard", url: "/", icon: "LayoutDashboard" },
+  { title: "Dashboard", url: "/dashboard", icon: "LayoutDashboard" },
   { title: "Products", url: "/products", icon: "Package" },
   { title: "Receipts", url: "/receipts", icon: "ClipboardList" },
   { title: "Deliveries", url: "/deliveries", icon: "Truck" },
