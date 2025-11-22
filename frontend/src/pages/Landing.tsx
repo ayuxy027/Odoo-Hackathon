@@ -1,16 +1,12 @@
-import { Navbar } from "@/common/Navbar";
+import { PageLayout } from "@/components/PageLayout";
 import { HeroSection } from "@/components/HeroSection";
 
 const Landing = () => {
   return (
-    <section className="bg-[url(https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/hero/gradientBackground.png)] bg-cover bg-center min-h-screen flex flex-col">
-      <div className="px-3 sm:px-10 pt-6">
-        <Navbar />
-      </div>
+    <PageLayout>
       <HeroSection />
-    </section>
+    </PageLayout>
   );
 };
 
 export default Landing;
-

@@ -1,4 +1,4 @@
-import { DashboardLayout } from "@/components/DashboardLayout";
+import { PageLayout } from "@/components/PageLayout";
 import { KPICard } from "@/components/KPICard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
@@ -8,17 +8,17 @@ import { recentActivity, lowStockItems } from "@/lib/data";
 
 export default function Dashboard() {
   return (
-    <DashboardLayout>
-      <div className="space-y-6">
+    <PageLayout>
+      <div className="space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground animate-fade-in">
+            <h1 className="text-4xl font-bold text-gray-900 animate-fade-in">
               Dashboard Overview
             </h1>
-            <p className="text-muted-foreground mt-1.5">Real-time inventory overview</p>
+            <p className="text-gray-600 mt-2">Real-time inventory overview</p>
           </div>
-          <Button className="bg-primary hover:bg-primary-dark text-primary-foreground px-4 py-2 rounded-lg shadow-matte-md transition-all hover:scale-[1.02]">
-            <TrendingUp className="w-4 h-4 mr-2" />
+          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]">
+            <TrendingUp className="w-5 h-5 mr-2" />
             Generate Report
           </Button>
         </div>
@@ -53,36 +53,36 @@ export default function Dashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="border border-border bg-card rounded-xl shadow-matte-md animate-fade-in-up">
+          <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-foreground">
+                <h2 className="text-xl font-semibold text-gray-900">
                   Recent Activity
                 </h2>
-                <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View All</Button>
+                <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View All</Button>
               </div>
               <div className="space-y-4">
                 {recentActivity.map((activity) => (
                   <div
                     key={activity.id}
-                    className="flex items-center justify-between p-4 rounded-lg bg-muted hover:bg-muted/80 transition-all border border-border shadow-matte"
+                    className="flex items-center justify-between p-4 rounded-lg bg-gray-50 hover:bg-gray-100 transition-all border border-gray-200"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 shadow-matte">
+                      <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center border border-indigo-200">
                         {activity.type === "Receipt" ? (
-                          <ClipboardList className="w-5 h-5 text-primary" />
+                          <ClipboardList className="w-5 h-5 text-indigo-600" />
                         ) : (
-                          <Truck className="w-5 h-5 text-primary" />
+                          <Truck className="w-5 h-5 text-indigo-600" />
                         )}
                       </div>
                       <div>
-                        <p className="font-medium text-foreground">{activity.ref}</p>
-                        <p className="text-sm text-muted-foreground">{activity.items} items</p>
+                        <p className="font-medium text-gray-900">{activity.ref}</p>
+                        <p className="text-sm text-gray-600">{activity.items} items</p>
                       </div>
                     </div>
                     <div className="text-right">
                       <StatusBadge status={activity.status} />
-                      <p className="text-xs text-muted-foreground mt-1">{activity.date}</p>
+                      <p className="text-xs text-gray-500 mt-1">{activity.date}</p>
                     </div>
                   </div>
                 ))}
@@ -90,32 +90,32 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <Card className="border border-border bg-card rounded-xl shadow-matte-md animate-fade-in-up">
+          <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-foreground">
+                <h2 className="text-xl font-semibold text-gray-900">
                   Low Stock Alerts
                 </h2>
-                <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View All</Button>
+                <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View All</Button>
               </div>
               <div className="space-y-4">
                 {lowStockItems.map((item, index) => (
                   <div
                     key={index}
-                    className="p-4 rounded-lg border border-rose/30 bg-rose-light hover:bg-rose-muted transition-all shadow-matte"
+                    className="p-4 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 transition-all"
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <p className="font-medium text-foreground">{item.name}</p>
+                      <p className="font-medium text-gray-900">{item.name}</p>
                       <StatusBadge status="low" />
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
                       <span>Current: {item.current} {item.unit}</span>
                       <span>•</span>
                       <span>Min: {item.minimum} {item.unit}</span>
                     </div>
-                    <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden border border-border/50">
+                    <div className="mt-3 h-2 bg-gray-200 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-rose transition-all"
+                        className="h-full bg-red-500 transition-all"
                         style={{ width: `${(item.current / item.minimum) * 100}%` }}
                       />
                     </div>
@@ -126,6 +126,6 @@ export default function Dashboard() {
           </Card>
         </div>
       </div>
-    </DashboardLayout>
+    </PageLayout>
   );
 }

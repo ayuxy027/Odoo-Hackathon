@@ -1,17 +1,31 @@
-import { useState } from "react"
-import { Link } from "react-router-dom"
-import { Menu, X } from "lucide-react"
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 
 export const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
 
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
-  }
+    setIsMenuOpen(!isMenuOpen);
+  };
 
   const closeMenu = () => {
-    setIsMenuOpen(false)
-  }
+    setIsMenuOpen(false);
+  };
+
+  const navLinks = [
+    { to: "/", label: "Home" },
+    { to: "/dashboard", label: "Dashboard" },
+    { to: "/products", label: "Products" },
+    { to: "/receipts", label: "Receipts" },
+    { to: "/deliveries", label: "Deliveries" },
+    { to: "/settings", label: "Settings" },
+    { to: "/health", label: "Health" },
+    { to: "/about", label: "About" },
+  ];
+
+  const isActive = (path: string) => location.pathname === path;
 
   return (
     <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow-sm max-w-5xl rounded-full mx-auto w-full bg-white">
@@ -24,31 +38,18 @@ export const Navbar = () => {
       </Link>
 
       {/* Desktop Navigation */}
-      <nav className="hidden md:flex items-center gap-8 text-gray-900 text-sm font-normal ml-auto">
-        <Link
-          to="/"
-          className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
-        >
-          Home
-        </Link>
-        <Link
-          to="/dashboard"
-          className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
-        >
-          Dashboard
-        </Link>
-        <Link
-          to="/health"
-          className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
-        >
-          Health
-        </Link>
-        <Link
-          to="/about"
-          className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
-        >
-          About
-        </Link>
+      <nav className="hidden md:flex items-center gap-6 text-gray-900 text-sm font-normal ml-auto">
+        {navLinks.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className={`relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100 ${
+              isActive(link.to) ? "before:scale-y-100 text-indigo-600" : ""
+            }`}
+          >
+            {link.label}
+          </Link>
+        ))}
       </nav>
 
       {/* Mobile Navigation */}
@@ -58,34 +59,18 @@ export const Navbar = () => {
         }`}
         style={{ zIndex: 50 }}
       >
-        <Link
-          to="/"
-          className="hover:text-indigo-600 transition-colors"
-          onClick={closeMenu}
-        >
-          Home
-        </Link>
-        <Link
-          to="/dashboard"
-          className="hover:text-indigo-600 transition-colors"
-          onClick={closeMenu}
-        >
-          Dashboard
-        </Link>
-        <Link
-          to="/health"
-          className="hover:text-indigo-600 transition-colors"
-          onClick={closeMenu}
-        >
-          Health
-        </Link>
-        <Link
-          to="/about"
-          className="hover:text-indigo-600 transition-colors"
-          onClick={closeMenu}
-        >
-          About
-        </Link>
+        {navLinks.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className={`hover:text-indigo-600 transition-colors ${
+              isActive(link.to) ? "text-indigo-600 font-semibold" : ""
+            }`}
+            onClick={closeMenu}
+          >
+            {link.label}
+          </Link>
+        ))}
         <button
           onClick={closeMenu}
           className="absolute top-6 right-6 text-gray-600 hover:text-gray-900 transition-colors"
@@ -104,5 +89,5 @@ export const Navbar = () => {
         <Menu className="w-6 h-6" />
       </button>
     </header>
-  )
-}
+  );
+};
