@@ -13,6 +13,7 @@ router.get('/products', (req, res) => {
         p.sku,
         c.name as category,
         p.uom as unit,
+        p.reorder_level as reorderLevel,
         COALESCE(SUM(s.quantity), 0) as stock,
         CASE 
           WHEN COALESCE(SUM(s.quantity), 0) = 0 THEN 'out'
@@ -206,6 +207,88 @@ router.put('/products/:id', (req, res) => {
     
     console.error('Error updating product:', error);
     res.status(500).json({ error: 'Failed to update product' });
+  }
+});
+
+// Update product status (adjusts stock to match desired status)
+router.patch('/products/:id/status', (req, res) => {
+  const { status } = req.body;
+  const productId = parseInt(req.params.id);
+
+  if (!status || !['ready', 'low', 'out'].includes(status)) {
+    return res.status(400).json({ error: 'Valid status (ready, low, out) is required' });
+  }
+
+  try {
+    // Get current product info
+    const product = db.prepare(`
+      SELECT p.id, p.reorder_level, COALESCE(SUM(s.quantity), 0) as current_stock
+      FROM products p
+      LEFT JOIN stock s ON p.id = s.product_id
+      WHERE p.id = ?
+      GROUP BY p.id, p.reorder_level
+    `).get(productId);
+
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+
+    const warehouse = 1; // Default to warehouse 1
+    let targetStock = 0;
+
+    // Calculate target stock based on desired status
+    if (status === 'out') {
+      targetStock = 0;
+    } else if (status === 'low') {
+      targetStock = Math.max(1, product.reorder_level - 1);
+    } else if (status === 'ready') {
+      targetStock = Math.max(product.reorder_level + 1, product.current_stock || product.reorder_level + 1);
+    }
+
+    // Update stock
+    const existingStock = db.prepare(`
+      SELECT id FROM stock 
+      WHERE product_id = ? AND warehouse_id = ?
+    `).get(productId, warehouse);
+
+    if (existingStock) {
+      db.prepare(`
+        UPDATE stock 
+        SET quantity = ?, last_updated = CURRENT_TIMESTAMP
+        WHERE product_id = ? AND warehouse_id = ?
+      `).run(targetStock, productId, warehouse);
+    } else {
+      db.prepare(`
+        INSERT INTO stock (product_id, warehouse_id, quantity)
+        VALUES (?, ?, ?)
+      `).run(productId, warehouse, targetStock);
+    }
+
+    // Return updated product
+    const updatedProduct = db.prepare(`
+      SELECT 
+        p.id,
+        p.name,
+        p.sku,
+        c.name as category,
+        p.uom as unit,
+        COALESCE(SUM(s.quantity), 0) as stock,
+        CASE 
+          WHEN COALESCE(SUM(s.quantity), 0) = 0 THEN 'out'
+          WHEN COALESCE(SUM(s.quantity), 0) < p.reorder_level THEN 'low'
+          ELSE 'ready'
+        END as status
+      FROM products p
+      LEFT JOIN categories c ON p.category_id = c.id
+      LEFT JOIN stock s ON p.id = s.product_id
+      WHERE p.id = ?
+      GROUP BY p.id, p.name, p.sku, c.name, p.uom, p.reorder_level
+    `).get(productId);
+
+    res.json(updatedProduct);
+  } catch (error) {
+    console.error('Error updating status:', error);
+    res.status(500).json({ error: 'Failed to update status' });
   }
 });
 

@@ -2,17 +2,21 @@ import { useState } from "react";
 import { StatusBadge } from "./StatusBadge";
 import { Check, ChevronDown } from "lucide-react";
 
+type StatusType = "draft" | "waiting" | "ready" | "done" | "canceled" | "low" | "out";
+
 interface StatusDropdownProps {
-  currentStatus: "draft" | "waiting" | "ready" | "done" | "canceled";
-  onStatusChange: (newStatus: "draft" | "waiting" | "ready" | "done" | "canceled") => void;
-  statuses?: Array<"draft" | "waiting" | "ready" | "done" | "canceled">;
+  currentStatus: StatusType;
+  onStatusChange: (newStatus: StatusType) => void;
+  statuses?: Array<StatusType>;
   disabled?: boolean;
 }
 
-const allStatusOptions: Array<{ value: "draft" | "waiting" | "ready" | "done" | "canceled"; label: string }> = [
+const allStatusOptions: Array<{ value: StatusType; label: string }> = [
   { value: "draft", label: "Draft" },
   { value: "waiting", label: "Waiting" },
   { value: "ready", label: "Ready" },
+  { value: "low", label: "Low Stock" },
+  { value: "out", label: "Out of Stock" },
   { value: "done", label: "Done" },
   { value: "canceled", label: "Canceled" },
 ];
@@ -23,7 +27,7 @@ export function StatusDropdown({ currentStatus, onStatusChange, statuses, disabl
     : allStatusOptions;
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleStatusChange = (newStatus: "draft" | "waiting" | "ready" | "done" | "canceled") => {
+  const handleStatusChange = (newStatus: StatusType) => {
     if (newStatus !== currentStatus) {
       onStatusChange(newStatus);
     }

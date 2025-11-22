@@ -8,6 +8,7 @@ export interface Product {
   stock: number;
   unit: string;
   status: "ready" | "low" | "out";
+  reorderLevel?: number;
 }
 
 export interface CreateProductRequest {
@@ -94,4 +95,26 @@ export async function updateProductStock(id: number, quantity: number, warehouse
     throw new Error("Failed to update stock");
   }
   return response.json();
+}
+
+export async function updateProductStatus(id: number, status: "ready" | "low" | "out"): Promise<Product> {
+  try {
+    const response = await fetch(`${API_BASE}/api/products/${id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: "Unknown error" }));
+      throw new Error(errorData.error || `Failed to update status: HTTP ${response.status}`);
+    }
+    
+    return response.json();
+  } catch (error) {
+    if (error instanceof TypeError && error.message.includes("fetch")) {
+      throw new Error("Network error: Could not connect to server. Is the backend running?");
+    }
+    throw error;
+  }
 }
