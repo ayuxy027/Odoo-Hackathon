@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const location = useLocation();
 
   const toggleMenu = () => {
@@ -12,24 +14,39 @@ export const Navbar = () => {
 
   const closeMenu = () => {
     setIsMenuOpen(false);
+    setOpenDropdown(null);
   };
 
-  const navLinks = [
-    { to: "/", label: "Home" },
-    { to: "/dashboard", label: "Dashboard" },
-    { to: "/products", label: "Products" },
-    { to: "/receipts", label: "Receipts" },
-    { to: "/deliveries", label: "Deliveries" },
-    { to: "/settings", label: "Settings" },
-    { to: "/health", label: "Health" },
-    { to: "/about", label: "About" },
-  ];
+  const navGroups = {
+    main: [
+      { to: "/", label: "Home" },
+      { to: "/dashboard", label: "Dashboard" },
+    ],
+    inventory: [
+      { to: "/products", label: "Products" },
+      { to: "/receipts", label: "Receipts" },
+      { to: "/deliveries", label: "Deliveries" },
+      { to: "/internal-transfers", label: "Internal Transfers" },
+      { to: "/stock-adjustments", label: "Stock Adjustments" },
+      { to: "/move-history", label: "Move History" },
+    ],
+    system: [
+      { to: "/settings", label: "Settings" },
+      { to: "/health", label: "Health" },
+      { to: "/about", label: "About" },
+    ],
+  };
 
   const isActive = (path: string) => location.pathname === path;
 
+  const isInGroup = (group: typeof navGroups[keyof typeof navGroups]) => {
+    return group.some((item) => isActive(item.to));
+  };
+
   return (
-    <header className="flex items-center justify-between px-6 py-3 md:py-4 shadow-sm max-w-5xl rounded-full mx-auto w-full bg-white">
-      <Link to="/" className="flex items-center">
+    <header className="flex items-center justify-center px-4 sm:px-6 py-3 md:py-4 shadow-sm max-w-7xl rounded-full mx-auto w-full bg-white relative z-50">
+      {/* Logo */}
+      <Link to="/" className="absolute left-4 sm:left-6 flex items-center z-10">
         <img
           src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/dummyLogo/prebuiltuiDummyLogo.svg"
           alt="Logo"
@@ -37,57 +54,190 @@ export const Navbar = () => {
         />
       </Link>
 
-      {/* Desktop Navigation */}
-      <nav className="hidden md:flex items-center gap-6 text-gray-900 text-sm font-normal ml-auto">
-        {navLinks.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            className={`relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100 ${
-              isActive(link.to) ? "before:scale-y-100 text-indigo-600" : ""
+      {/* Centered Desktop Navigation */}
+      <nav className="hidden lg:flex items-center gap-1 mx-auto">
+        {/* Main Links */}
+        <div className="flex items-center gap-1">
+          {navGroups.main.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive(link.to)
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        {/* Inventory Dropdown */}
+        <div
+          className="relative group"
+          onMouseEnter={() => setOpenDropdown("inventory")}
+          onMouseLeave={() => setOpenDropdown(null)}
+        >
+          <button
+            type="button"
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${
+              isInGroup(navGroups.inventory)
+                ? "bg-indigo-600 text-white"
+                : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
             }`}
           >
-            {link.label}
-          </Link>
-        ))}
+            Inventory
+            <ChevronDown className={`w-4 h-4 transition-transform ${openDropdown === "inventory" ? "rotate-180" : ""}`} />
+          </button>
+          {openDropdown === "inventory" && (
+            <div 
+              className="absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100]"
+              onMouseEnter={() => setOpenDropdown("inventory")}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
+              {navGroups.inventory.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setOpenDropdown(null)}
+                  className={`block px-4 py-2 text-sm transition-colors ${
+                    isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* System Dropdown */}
+        <div
+          className="relative group"
+          onMouseEnter={() => setOpenDropdown("system")}
+          onMouseLeave={() => setOpenDropdown(null)}
+        >
+          <button
+            type="button"
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${
+              isInGroup(navGroups.system)
+                ? "bg-indigo-600 text-white"
+                : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
+            }`}
+          >
+            System
+            <ChevronDown className={`w-4 h-4 transition-transform ${openDropdown === "system" ? "rotate-180" : ""}`} />
+          </button>
+          {openDropdown === "system" && (
+            <div 
+              className="absolute top-full left-0 mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100]"
+              onMouseEnter={() => setOpenDropdown("system")}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
+              {navGroups.system.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setOpenDropdown(null)}
+                  className={`block px-4 py-2 text-sm transition-colors ${
+                    isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </nav>
 
-      {/* Mobile Navigation */}
-      <nav
-        className={`md:hidden absolute top-0 left-0 h-full w-full bg-white/95 backdrop-blur-md flex flex-col items-center justify-center gap-8 text-gray-900 text-sm font-normal transition-all duration-300 ${
-          isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible"
-        }`}
-        style={{ zIndex: 50 }}
-      >
-        {navLinks.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            className={`hover:text-indigo-600 transition-colors ${
-              isActive(link.to) ? "text-indigo-600 font-semibold" : ""
-            }`}
-            onClick={closeMenu}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <button
-          onClick={closeMenu}
-          className="absolute top-6 right-6 text-gray-600 hover:text-gray-900 transition-colors"
-          aria-label="Close menu"
-        >
-          <X className="w-6 h-6" />
-        </button>
-      </nav>
+      {/* Sign Up Button - Desktop */}
+      <div className="absolute right-4 sm:right-6 hidden lg:block z-10">
+        <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg shadow-md transition-all">
+          Sign Up
+        </Button>
+      </div>
 
       {/* Mobile menu toggle */}
       <button
         onClick={toggleMenu}
-        className="md:hidden text-gray-600 hover:text-gray-900 transition-colors"
+        className="lg:hidden absolute right-4 text-gray-600 hover:text-gray-900 transition-colors z-10"
         aria-label="Toggle menu"
       >
         <Menu className="w-6 h-6" />
       </button>
+
+      {/* Mobile Navigation */}
+      {isMenuOpen && (
+        <div className="lg:hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 py-4 z-[100]">
+          <div className="px-4 space-y-1">
+            <div className="pb-2 mb-2 border-b border-gray-200">
+              <p className="text-xs font-semibold text-gray-500 uppercase px-2">Main</p>
+              {navGroups.main.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={closeMenu}
+                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${
+                    isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="pb-2 mb-2 border-b border-gray-200">
+              <p className="text-xs font-semibold text-gray-500 uppercase px-2">Inventory</p>
+              {navGroups.inventory.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={closeMenu}
+                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${
+                    isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="pb-2 mb-2">
+              <p className="text-xs font-semibold text-gray-500 uppercase px-2">System</p>
+              {navGroups.system.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={closeMenu}
+                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${
+                    isActive(link.to)
+                      ? "bg-indigo-50 text-indigo-600 font-medium"
+                      : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-gray-200">
+              <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+                Sign Up
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
