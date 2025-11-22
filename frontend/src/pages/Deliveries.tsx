@@ -4,9 +4,18 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, Truck } from "lucide-react";
-import { deliveries } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
+import { fetchDeliveries } from "@/api/deliveries";
 
 export default function Deliveries() {
+  const { data: deliveries, isLoading, error } = useQuery({
+    queryKey: ['deliveries'],
+    queryFn: fetchDeliveries,
+  });
+
+  if (isLoading) return <div className="flex justify-center items-center h-screen">Loading deliveries...</div>;
+  if (error) return <div className="flex justify-center items-center h-screen">Error loading deliveries: {error.message}</div>;
+
   return (
     <PageLayout>
       <div className="space-y-8">
@@ -52,7 +61,7 @@ export default function Deliveries() {
                   </tr>
                 </thead>
                 <tbody>
-                  {deliveries.map((delivery) => (
+                  {deliveries?.map((delivery) => (
                     <tr
                       key={delivery.id}
                       className="border-b border-gray-200 hover:bg-gray-50 transition-colors"

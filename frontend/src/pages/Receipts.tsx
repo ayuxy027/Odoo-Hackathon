@@ -4,9 +4,18 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, ClipboardList } from "lucide-react";
-import { receipts } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
+import { fetchReceipts } from "@/api/receipts";
 
 export default function Receipts() {
+  const { data: receipts, isLoading, error } = useQuery({
+    queryKey: ['receipts'],
+    queryFn: fetchReceipts,
+  });
+
+  if (isLoading) return <div className="flex justify-center items-center h-screen">Loading receipts...</div>;
+  if (error) return <div className="flex justify-center items-center h-screen">Error loading receipts: {error.message}</div>;
+
   return (
     <PageLayout>
       <div className="space-y-8">
@@ -52,7 +61,7 @@ export default function Receipts() {
                   </tr>
                 </thead>
                 <tbody>
-                  {receipts.map((receipt) => (
+                  {receipts?.map((receipt) => (
                     <tr
                       key={receipt.id}
                       className="border-b border-gray-200 hover:bg-gray-50 transition-colors"

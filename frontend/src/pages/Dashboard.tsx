@@ -4,9 +4,35 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Package, AlertTriangle, ClipboardList, Truck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { recentActivity, lowStockItems } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
+import { fetchDashboardKPIs, fetchRecentActivity, fetchLowStockItems } from "@/api/dashboard";
 
 export default function Dashboard() {
+  const { data: kpis, isLoading: kpisLoading, error: kpisError } = useQuery({
+    queryKey: ['dashboardKPIs'],
+    queryFn: fetchDashboardKPIs,
+  });
+
+  const { data: recentActivity, isLoading: recentActivityLoading, error: recentActivityError } = useQuery({
+    queryKey: ['recentActivity'],
+    queryFn: fetchRecentActivity,
+  });
+
+  const { data: lowStockItems, isLoading: lowStockLoading, error: lowStockError } = useQuery({
+    queryKey: ['lowStockItems'],
+    queryFn: fetchLowStockItems,
+  });
+
+  if (kpisLoading || recentActivityLoading || lowStockLoading) {
+    return <div className="flex justify-center items-center h-screen">Loading dashboard...</div>;
+  }
+
+  if (kpisError || recentActivityError || lowStockError) {
+    return <div className="flex justify-center items-center h-screen">
+      Error loading dashboard: {kpisError?.message || recentActivityError?.message || lowStockError?.message}
+    </div>;
+  }
+
   return (
     <PageLayout>
       <div className="space-y-8">
@@ -26,27 +52,27 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <KPICard
             title="Total Products"
-            value="1,247"
+            value={kpis?.totalProducts?.toString() || "0"}
             icon={Package}
             trend={{ value: "12%", isPositive: true }}
             variant="default"
           />
           <KPICard
             title="Low Stock Items"
-            value="23"
+            value={kpis?.lowStockItems?.toString() || "0"}
             icon={AlertTriangle}
             trend={{ value: "3", isPositive: false }}
             variant="warning"
           />
           <KPICard
             title="Pending Receipts"
-            value="8"
+            value={kpis?.pendingReceipts?.toString() || "0"}
             icon={ClipboardList}
             variant="default"
           />
           <KPICard
             title="Pending Deliveries"
-            value="12"
+            value={kpis?.pendingDeliveries?.toString() || "0"}
             icon={Truck}
             variant="success"
           />
@@ -62,7 +88,7 @@ export default function Dashboard() {
                 <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View All</Button>
               </div>
               <div className="space-y-4">
-                {recentActivity.map((activity) => (
+                {recentActivity?.map((activity) => (
                   <div
                     key={activity.id}
                     className="flex items-center justify-between p-4 rounded-lg bg-gray-50 hover:bg-gray-100 transition-all border border-gray-200"
@@ -99,7 +125,7 @@ export default function Dashboard() {
                 <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View All</Button>
               </div>
               <div className="space-y-4">
-                {lowStockItems.map((item, index) => (
+                {lowStockItems?.map((item, index) => (
                   <div
                     key={index}
                     className="p-4 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 transition-all"

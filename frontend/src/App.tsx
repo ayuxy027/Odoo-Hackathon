@@ -8,6 +8,9 @@ import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import Receipts from "./pages/Receipts";
 import Deliveries from "./pages/Deliveries";
+import InternalTransfers from "./pages/InternalTransfers";
+import StockAdjustments from "./pages/StockAdjustments";
+import MoveHistory from "./pages/MoveHistory";
 import Settings from "./pages/Settings";
 import Health from "./pages/Health";
 import About from "./pages/About";
@@ -27,6 +30,9 @@ const App = () => (
           <Route path="/products" element={<Products />} />
           <Route path="/receipts" element={<Receipts />} />
           <Route path="/deliveries" element={<Deliveries />} />
+          <Route path="/internal-transfers" element={<InternalTransfers />} />
+          <Route path="/stock-adjustments" element={<StockAdjustments />} />
+          <Route path="/move-history" element={<MoveHistory />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/health" element={<Health />} />
           <Route path="/about" element={<About />} />

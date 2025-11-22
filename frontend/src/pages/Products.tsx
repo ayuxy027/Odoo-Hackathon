@@ -4,9 +4,18 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, Package } from "lucide-react";
-import { products } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
+import { fetchProducts } from "@/api/products";
 
 export default function Products() {
+  const { data: products, isLoading, error } = useQuery({
+    queryKey: ['products'],
+    queryFn: fetchProducts,
+  });
+
+  if (isLoading) return <div className="flex justify-center items-center h-screen">Loading products...</div>;
+  if (error) return <div className="flex justify-center items-center h-screen">Error loading products: {error.message}</div>;
+
   return (
     <PageLayout>
       <div className="space-y-8">
@@ -52,7 +61,7 @@ export default function Products() {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => (
+                  {products?.map((product) => (
                     <tr
                       key={product.id}
                       className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
