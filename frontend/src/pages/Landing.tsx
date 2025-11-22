@@ -1,5 +1,5 @@
-import { Navbar } from "@/components/common/Navbar"
-import { HeroSection } from "@/components/common/HeroSection"
+import { Navbar } from "@/common/Navbar";
+import { HeroSection } from "@/components/HeroSection";
 
 const Landing = () => {
   return (
@@ -9,7 +9,8 @@ const Landing = () => {
       </div>
       <HeroSection />
     </section>
-  )
-}
+  );
+};
 
-export default Landing
+export default Landing;
+

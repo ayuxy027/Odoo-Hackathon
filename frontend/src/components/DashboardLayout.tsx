@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Bell, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,35 +10,36 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-slate-50">
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex min-h-screen w-full">
         <AppSidebar />
-        
-        <div className="flex-1 flex flex-col">
-          <header className="h-16 border-b border-slate-200 bg-white sticky top-0 z-10 backdrop-blur-sm bg-white/95">
+        <SidebarInset className="flex-1 flex flex-col w-full">
+          <header className="h-16 border-b border-border bg-card shadow-matte sticky top-0 z-50">
             <div className="h-full px-6 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <SidebarTrigger className="-ml-2" />
-                <div className="h-8 w-px bg-slate-200" />
-                <h2 className="text-lg font-semibold text-slate-900">Inventory Management</h2>
+                <SidebarTrigger className="hover:bg-accent hover:text-accent-foreground" />
+                <div className="h-8 w-px bg-border" />
+                <h2 className="text-lg font-semibold text-foreground">
+                  Inventory Management
+                </h2>
               </div>
               
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="relative">
+                <Button variant="ghost" size="icon" className="relative hover:bg-rose-light hover:text-rose-foreground">
                   <Bell className="w-5 h-5" />
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose rounded-full ring-2 ring-background" />
                 </Button>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="hover:bg-accent hover:text-accent-foreground">
                   <User className="w-5 h-5" />
                 </Button>
               </div>
             </div>
           </header>
 
-          <main className="flex-1 p-6">
+          <main className="flex-1 p-6 bg-background overflow-auto">
             {children}
           </main>
-        </div>
+        </SidebarInset>
       </div>
     </SidebarProvider>
   );

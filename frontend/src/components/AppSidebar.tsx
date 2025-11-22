@@ -1,4 +1,4 @@
-import { Package, ClipboardList, Truck, LayoutDashboard, Settings } from "lucide-react";
+import { Package, ClipboardList, Truck, LayoutDashboard, Settings, LucideIcon } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
   Sidebar,
@@ -11,75 +11,83 @@ import {
   SidebarMenuItem,
   SidebarHeader,
 } from "@/components/ui/sidebar";
+import { mainItems, settingsItems } from "@/lib/data";
 
-const mainItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Products", url: "/products", icon: Package },
-  { title: "Receipts", url: "/receipts", icon: ClipboardList },
-  { title: "Deliveries", url: "/deliveries", icon: Truck },
-];
+const iconMap: Record<string, LucideIcon> = {
+  LayoutDashboard,
+  Package,
+  ClipboardList,
+  Truck,
+  Settings,
+};
 
-const settingsItems = [
-  { title: "Settings", url: "/settings", icon: Settings },
-];
+function getIcon(iconName: string): LucideIcon {
+  return iconMap[iconName] || Package;
+}
 
 export function AppSidebar() {
   return (
-    <Sidebar className="border-r border-slate-200 bg-slate-950/95 text-slate-50">
-      <SidebarHeader className="p-6 border-b border-slate-800">
+    <Sidebar className="bg-sidebar text-sidebar-foreground">
+      <SidebarHeader>
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center shadow-md shadow-sky-500/40">
-            <Package className="w-6 h-6 text-white" />
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-matte-md">
+            <Package className="w-6 h-6 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-50">StockMaster</h1>
-            <p className="text-xs text-slate-400">Inventory System</p>
+            <h1 className="text-xl font-bold text-sidebar-foreground">StockMaster</h1>
+            <p className="text-xs text-sidebar-foreground/60">Inventory System</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-slate-400">Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to={item.url}
-                      end
-                      className="transition-colors duration-200 hover:bg-slate-800"
-                      activeClassName="bg-sky-600 text-white font-medium shadow-sm"
-                    >
-                      <item.icon className="w-5 h-5" />
-                      <span>{item.title}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {mainItems.map((item) => {
+                const Icon = getIcon(item.icon);
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild>
+                      <NavLink
+                        to={item.url}
+                        end
+                        className="flex items-center gap-3"
+                        activeClassName="bg-primary text-primary-foreground font-medium"
+                      >
+                        <Icon className="w-5 h-5" />
+                        <span>{item.title}</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-slate-400">System</SidebarGroupLabel>
+          <SidebarGroupLabel>System</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {settingsItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to={item.url}
-                      className="transition-colors duration-200 hover:bg-slate-800"
-                      activeClassName="bg-sky-600 text-white font-medium shadow-sm"
-                    >
-                      <item.icon className="w-5 h-5" />
-                      <span>{item.title}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {settingsItems.map((item) => {
+                const Icon = getIcon(item.icon);
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild>
+                      <NavLink
+                        to={item.url}
+                        className="flex items-center gap-3"
+                        activeClassName="bg-primary text-primary-foreground font-medium"
+                      >
+                        <Icon className="w-5 h-5" />
+                        <span>{item.title}</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
