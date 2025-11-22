@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Bell, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,15 +10,14 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex min-h-screen w-full">
         <AppSidebar />
-        
-        <div className="flex-1 flex flex-col">
-          <header className="h-16 border-b border-border bg-card sticky top-0 z-10 shadow-matte">
+        <SidebarInset className="flex-1 flex flex-col w-full">
+          <header className="h-16 border-b border-border bg-card shadow-matte sticky top-0 z-50">
             <div className="h-full px-6 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <SidebarTrigger className="-ml-2 hover:bg-accent hover:text-accent-foreground" />
+                <SidebarTrigger className="hover:bg-accent hover:text-accent-foreground" />
                 <div className="h-8 w-px bg-border" />
                 <h2 className="text-lg font-semibold text-foreground">
                   Inventory Management
@@ -37,10 +36,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </div>
           </header>
 
-          <main className="flex-1 p-6 bg-background">
+          <main className="flex-1 p-6 bg-background overflow-auto">
             {children}
           </main>
-        </div>
+        </SidebarInset>
       </div>
     </SidebarProvider>
   );

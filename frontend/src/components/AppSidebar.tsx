@@ -25,8 +25,8 @@ const settingsItems = [
 
 export function AppSidebar() {
   return (
-    <Sidebar className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-matte">
-      <SidebarHeader className="p-6 border-b border-sidebar-border">
+    <Sidebar className="bg-sidebar text-sidebar-foreground">
+      <SidebarHeader>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-matte-md">
             <Package className="w-6 h-6 text-primary-foreground" />
@@ -40,9 +40,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[10px] font-semibold px-2">
-            Main Menu
-          </SidebarGroupLabel>
+          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainItems.map((item) => (
@@ -51,8 +49,8 @@ export function AppSidebar() {
                     <NavLink
                       to={item.url}
                       end
-                      className="transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-lg"
-                      activeClassName="bg-primary text-primary-foreground font-medium shadow-matte-md"
+                      className="flex items-center gap-3"
+                      activeClassName="bg-primary text-primary-foreground font-medium"
                     >
                       <item.icon className="w-5 h-5" />
                       <span>{item.title}</span>
@@ -65,9 +63,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[10px] font-semibold px-2">
-            System
-          </SidebarGroupLabel>
+          <SidebarGroupLabel>System</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {settingsItems.map((item) => (
@@ -75,8 +71,8 @@ export function AppSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink
                       to={item.url}
-                      className="transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-lg"
-                      activeClassName="bg-primary text-primary-foreground font-medium shadow-matte-md"
+                      className="flex items-center gap-3"
+                      activeClassName="bg-primary text-primary-foreground font-medium"
                     >
                       <item.icon className="w-5 h-5" />
                       <span>{item.title}</span>
