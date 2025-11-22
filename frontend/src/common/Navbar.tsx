@@ -59,7 +59,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="flex items-center justify-center px-4 sm:px-6 py-3 md:py-4 shadow-sm max-w-7xl rounded-full mx-auto w-full bg-white relative z-50">
+    <header className="flex items-center justify-center px-4 sm:px-6 py-3 md:py-4 shadow-sm max-w-5xl rounded-full mx-auto w-full bg-white relative z-50">
       {/* Logo */}
       <Link to="/" className="absolute left-4 sm:left-6 flex items-center z-10">
         <img
