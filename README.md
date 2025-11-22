@@ -25,6 +25,6 @@ Open `http://localhost:5173` to start managing inventory like a pro!
 ---
 
 ## 🛠️ Tech Stack
-- **Frontend**: React 19, TypeScript, Tailwind CSS
-- **Backend**: Node.js, Express.js, SQLite (better-sqlite3)
-- **Architecture**: RESTful APIs with full CRUD operations
+- **Frontend**: React 19, TypeScript, Tailwind CSS.
+- **Backend**: Node.js, Express.js, SQLite (better-sqlite3).
+- **Architecture**: RESTful APIs with full CRUD operations. 
