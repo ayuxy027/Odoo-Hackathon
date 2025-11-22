@@ -1,173 +1,92 @@
-import { Link } from "react-router-dom";
-import { Github, Linkedin, Instagram } from "lucide-react";
+import { Instagram, Linkedin, Twitter } from "lucide-react";
 
-export const Footer = () => {
-  const productLinks = [
-    { to: "/products", label: "Features" },
-    { to: "/products", label: "Pricing" },
-    { to: "/products", label: "Integrations" },
-    { to: "/products", label: "Changelog" },
-  ];
-
-  const resourceLinks = [
-    { to: "/about", label: "Documentation" },
-    { to: "/about", label: "Tutorials" },
-    { to: "/about", label: "Blog" },
-    { to: "/settings", label: "Support" },
-  ];
-
-  const companyLinks = [
-    { to: "/about", label: "About" },
-    { to: "/about", label: "Careers" },
-    { to: "/about", label: "Contact" },
-    { to: "/about", label: "Partners" },
-  ];
-
-  const legalLinks = [
-    { to: "/about", label: "Privacy Policy" },
-    { to: "/about", label: "Terms of Service" },
-    { to: "/settings", label: "Cookies Settings" },
-  ];
-
-  const socialLinks = [
-    { 
-      href: "https://twitter.com", 
-      icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-        </svg>
-      ),
-      label: "Twitter"
-    },
-    { 
-      href: "https://instagram.com", 
-      icon: <Instagram className="w-5 h-5" />,
-      label: "Instagram"
-    },
-    { 
-      href: "https://linkedin.com", 
-      icon: <Linkedin className="w-5 h-5" />,
-      label: "LinkedIn"
-    },
-    { 
-      href: "https://github.com", 
-      icon: <Github className="w-5 h-5" />,
-      label: "GitHub"
-    },
-  ];
-
+export function Footer() {
   return (
-    <footer className="w-full max-w-7xl mx-auto px-4 pb-8">
-      <div className="bg-white rounded-3xl shadow-lg p-8 md:p-12">
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+    <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pb-40 relative overflow-hidden">
+      {/* Main Footer Card */}
+      <footer className="bg-white rounded-[2rem] p-6 md:px-12 md:py-8 shadow-[0_8px_32px_rgba(0,0,0,0.08)] relative z-10 font-['Inter']">
+
+        {/* Content Wrapper */}
+        <div className="flex flex-col md:flex-row justify-between gap-8 mb-8">
           {/* Brand Section */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center mb-4">
-              <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">G</span>
+          <div className="max-w-xs">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-8 h-8 bg-stone-900 rounded-lg flex items-center justify-center shadow-sm">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 17L17 7M7 7L17 17" />
+                </svg>
               </div>
-              <span className="ml-2 text-xl font-semibold text-gray-900">
-                Graphy
-              </span>
+              <span className="font-bold text-xl text-stone-900 tracking-tight">StockMaster</span>
             </div>
-            <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
-              Graphy empowers teams to transform raw data into clear, compelling
-              visuals — making insights easier to share, understand, and act on.
+            <p className="text-sm text-stone-500 leading-relaxed mb-6 font-medium">
+              StockMaster empowers teams to transform raw data into clear, compelling visuals — making insights easier to share, understand, and act on.
             </p>
-            {/* Social Links */}
-            <div className="flex items-center gap-4 mt-6">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                  className="text-gray-600 hover:text-gray-900 transition-colors"
-                >
-                  {social.icon}
-                </a>
-              ))}
+            <div className="flex gap-4">
+              <a href="#" className="text-stone-900 hover:text-stone-600 transition-colors p-2 hover:bg-stone-100 rounded-full">
+                <Twitter className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-stone-900 hover:text-stone-600 transition-colors p-2 hover:bg-stone-100 rounded-full">
+                <Instagram className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-stone-900 hover:text-stone-600 transition-colors p-2 hover:bg-stone-100 rounded-full">
+                <Linkedin className="w-5 h-5" />
+              </a>
             </div>
           </div>
 
-          {/* Product Links */}
-          <div>
-            <h3 className="text-gray-900 font-semibold text-sm mb-4">
-              Product
-            </h3>
-            <ul className="space-y-3">
-              {productLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-gray-600 text-sm hover:text-gray-900 transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Resources Links */}
-          <div>
-            <h3 className="text-gray-900 font-semibold text-sm mb-4">
-              Resources
-            </h3>
-            <ul className="space-y-3">
-              {resourceLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-gray-600 text-sm hover:text-gray-900 transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Company Links */}
-          <div>
-            <h3 className="text-gray-900 font-semibold text-sm mb-4">
-              Company
-            </h3>
-            <ul className="space-y-3">
-              {companyLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-gray-600 text-sm hover:text-gray-900 transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Links Section */}
+          <div className="flex flex-wrap gap-10 md:gap-16">
+            <div className="flex flex-col gap-4">
+              <h4 className="text-sm font-bold text-stone-900">Product</h4>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Features</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Pricing</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Integrations</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Changelog</a></li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h4 className="text-sm font-bold text-stone-900">Resources</h4>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Documentation</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Tutorials</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Blog</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Support</a></li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h4 className="text-sm font-bold text-stone-900">Company</h4>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">About</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Careers</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Contact</a></li>
+                <li><a href="#" className="text-sm text-stone-500 hover:text-stone-900 transition-colors font-medium">Partners</a></li>
+              </ul>
+            </div>
           </div>
         </div>
 
         {/* Bottom Section */}
-        <div className="mt-12 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-sm">
-            © 2025 Graphy. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6 flex-wrap justify-center">
-            {legalLinks.map((link, index) => (
-              <Link
-                key={link.label}
-                to={link.to}
-                className="text-gray-600 text-sm hover:text-gray-900 transition-colors underline"
-              >
-                {link.label}
-              </Link>
-            ))}
+        <div className="pt-6 border-t border-stone-100 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-xs text-stone-500 font-medium">© 2025 StockMaster. All rights reserved.</p>
+          <div className="flex gap-6">
+            <a href="#" className="text-xs text-stone-500 hover:text-stone-900 underline decoration-stone-200 underline-offset-4 transition-all font-medium">Privacy Policy</a>
+            <a href="#" className="text-xs text-stone-500 hover:text-stone-900 underline decoration-stone-200 underline-offset-4 transition-all font-medium">Terms of Service</a>
+            <a href="#" className="text-xs text-stone-500 hover:text-stone-900 underline decoration-stone-200 underline-offset-4 transition-all font-medium">Cookies Settings</a>
           </div>
         </div>
+      </footer>
+
+      {/* Large Fading Text Background - Outside the Card, at the bottom of the wrapper */}
+      <div className="absolute bottom-0 left-0 w-full flex justify-center pointer-events-none select-none overflow-hidden z-0">
+        <span className="text-[14rem] md:text-[18rem] font-bold text-stone-200/50 leading-none tracking-tighter whitespace-nowrap translate-y-[35%]"
+          style={{
+            maskImage: 'linear-gradient(to bottom, black 20%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 20%, transparent 100%)'
+          }}>
+          StockMaster
+        </span>
       </div>
-    </footer>
+    </div>
   );
-};
+}
