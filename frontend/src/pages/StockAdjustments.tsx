@@ -11,19 +11,13 @@ import { fetchAdjustments, createAdjustment, updateAdjustment, deleteAdjustment,
 import { fetchProducts } from "@/api/products";
 import AdjustmentModal from "@/components/AdjustmentModal";
 import { useToast } from "@/hooks/use-toast";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 
 export default function StockAdjustments() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
 
   const { data: adjustments, isLoading: adjustmentsLoading, error: adjustmentsError, refetch } = useQuery({
     queryKey: ['adjustments'],
@@ -349,52 +343,83 @@ export default function StockAdjustments() {
                                 Validate
                               </Button>
                             )}
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                                >
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
-                                {adjustment.status === 'draft' && (
-                                  <>
-                                    <DropdownMenuItem onClick={() => handleEdit(adjustment)}>
-                                      <Pencil className="w-4 h-4 mr-2" />
-                                      Edit Adjustment
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => handleValidate(adjustment.id)}>
-                                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                                      Validate
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                  </>
-                                )}
-                                <DropdownMenuItem onClick={() => handleDuplicate(adjustment)}>
-                                  <Copy className="w-4 h-4 mr-2" />
-                                  Duplicate
-                                </DropdownMenuItem>
-                                <DropdownMenuItem>
-                                  <Eye className="w-4 h-4 mr-2" />
-                                  View Details
-                                </DropdownMenuItem>
-                                {adjustment.status === 'draft' && (
-                                  <>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem 
-                                      onClick={() => handleDelete(adjustment.id)}
-                                      className="text-red-600 focus:text-red-600"
+                            <div className="relative">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                                onClick={() => setOpenDropdown(openDropdown === adjustment.id ? null : adjustment.id)}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                              {openDropdown === adjustment.id && (
+                                <>
+                                  <div
+                                    className="fixed inset-0 z-10"
+                                    onClick={() => setOpenDropdown(null)}
+                                  />
+                                  <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-20">
+                                    {adjustment.status === 'draft' && (
+                                      <>
+                                        <button
+                                          onClick={() => {
+                                            handleEdit(adjustment);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                        >
+                                          <Pencil className="w-4 h-4 mr-2" />
+                                          Edit Adjustment
+                                        </button>
+                                        <button
+                                          onClick={() => {
+                                            handleValidate(adjustment.id);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                        >
+                                          <CheckCircle2 className="w-4 h-4 mr-2" />
+                                          Validate
+                                        </button>
+                                        <div className="border-t border-gray-200 my-1" />
+                                      </>
+                                    )}
+                                    <button
+                                      onClick={() => {
+                                        handleDuplicate(adjustment);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
                                     >
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Delete Adjustment
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                      <Copy className="w-4 h-4 mr-2" />
+                                      Duplicate
+                                    </button>
+                                    <button
+                                      onClick={() => setOpenDropdown(null)}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                    >
+                                      <Eye className="w-4 h-4 mr-2" />
+                                      View Details
+                                    </button>
+                                    {adjustment.status === 'draft' && (
+                                      <>
+                                        <div className="border-t border-gray-200 my-1" />
+                                        <button
+                                          onClick={() => {
+                                            handleDelete(adjustment.id);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors text-red-600"
+                                        >
+                                          <Trash2 className="w-4 h-4 mr-2" />
+                                          Delete Adjustment
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </td>
                       </tr>

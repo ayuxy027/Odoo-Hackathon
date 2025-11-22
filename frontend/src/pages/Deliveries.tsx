@@ -10,19 +10,13 @@ import { fetchDeliveries, createDelivery, updateDelivery, deleteDelivery, valida
 import { fetchProducts } from "@/api/products";
 import DeliveryModal from "@/components/DeliveryModal";
 import { useToast } from "@/hooks/use-toast";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 
 export default function Deliveries() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
 
   const { data: deliveries, isLoading: deliveriesLoading, error: deliveriesError, refetch } = useQuery({
     queryKey: ['deliveries'],
@@ -332,52 +326,83 @@ export default function Deliveries() {
                                 Validate
                               </Button>
                             )}
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                                >
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
-                                {delivery.status === 'draft' && (
-                                  <>
-                                    <DropdownMenuItem onClick={() => handleEdit(delivery)}>
-                                      <Pencil className="w-4 h-4 mr-2" />
-                                      Edit Delivery
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => handleValidate(delivery.id)}>
-                                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                                      Validate
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                  </>
-                                )}
-                                <DropdownMenuItem onClick={() => handleDuplicate(delivery)}>
-                                  <Copy className="w-4 h-4 mr-2" />
-                                  Duplicate
-                                </DropdownMenuItem>
-                                <DropdownMenuItem>
-                                  <Eye className="w-4 h-4 mr-2" />
-                                  View Details
-                                </DropdownMenuItem>
-                                {delivery.status === 'draft' && (
-                                  <>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem 
-                                      onClick={() => handleDelete(delivery.id)}
-                                      className="text-red-600 focus:text-red-600"
+                            <div className="relative">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                                onClick={() => setOpenDropdown(openDropdown === delivery.id ? null : delivery.id)}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                              {openDropdown === delivery.id && (
+                                <>
+                                  <div
+                                    className="fixed inset-0 z-10"
+                                    onClick={() => setOpenDropdown(null)}
+                                  />
+                                  <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-20">
+                                    {delivery.status === 'draft' && (
+                                      <>
+                                        <button
+                                          onClick={() => {
+                                            handleEdit(delivery);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                        >
+                                          <Pencil className="w-4 h-4 mr-2" />
+                                          Edit Delivery
+                                        </button>
+                                        <button
+                                          onClick={() => {
+                                            handleValidate(delivery.id);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                        >
+                                          <CheckCircle2 className="w-4 h-4 mr-2" />
+                                          Validate
+                                        </button>
+                                        <div className="border-t border-gray-200 my-1" />
+                                      </>
+                                    )}
+                                    <button
+                                      onClick={() => {
+                                        handleDuplicate(delivery);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
                                     >
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Delete Delivery
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                      <Copy className="w-4 h-4 mr-2" />
+                                      Duplicate
+                                    </button>
+                                    <button
+                                      onClick={() => setOpenDropdown(null)}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                    >
+                                      <Eye className="w-4 h-4 mr-2" />
+                                      View Details
+                                    </button>
+                                    {delivery.status === 'draft' && (
+                                      <>
+                                        <div className="border-t border-gray-200 my-1" />
+                                        <button
+                                          onClick={() => {
+                                            handleDelete(delivery.id);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors text-red-600"
+                                        >
+                                          <Trash2 className="w-4 h-4 mr-2" />
+                                          Delete Delivery
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </td>
                       </tr>

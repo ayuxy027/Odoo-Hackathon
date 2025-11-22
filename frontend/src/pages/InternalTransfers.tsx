@@ -11,19 +11,13 @@ import { fetchTransfers, createTransfer, updateTransfer, deleteTransfer, validat
 import { fetchProducts } from "@/api/products";
 import TransferModal from "@/components/TransferModal";
 import { useToast } from "@/hooks/use-toast";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 
 export default function InternalTransfers() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
 
   const { data: transfers, isLoading: transfersLoading, error: transfersError, refetch } = useQuery({
     queryKey: ['transfers'],
@@ -336,52 +330,83 @@ export default function InternalTransfers() {
                                 Validate
                               </Button>
                             )}
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                                >
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
-                                {transfer.status === 'draft' && (
-                                  <>
-                                    <DropdownMenuItem onClick={() => handleEdit(transfer)}>
-                                      <Pencil className="w-4 h-4 mr-2" />
-                                      Edit Transfer
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => handleValidate(transfer.id)}>
-                                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                                      Validate
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                  </>
-                                )}
-                                <DropdownMenuItem onClick={() => handleDuplicate(transfer)}>
-                                  <Copy className="w-4 h-4 mr-2" />
-                                  Duplicate
-                                </DropdownMenuItem>
-                                <DropdownMenuItem>
-                                  <Eye className="w-4 h-4 mr-2" />
-                                  View Details
-                                </DropdownMenuItem>
-                                {transfer.status === 'draft' && (
-                                  <>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem 
-                                      onClick={() => handleDelete(transfer.id)}
-                                      className="text-red-600 focus:text-red-600"
+                            <div className="relative">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                                onClick={() => setOpenDropdown(openDropdown === transfer.id ? null : transfer.id)}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                              {openDropdown === transfer.id && (
+                                <>
+                                  <div
+                                    className="fixed inset-0 z-10"
+                                    onClick={() => setOpenDropdown(null)}
+                                  />
+                                  <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-20">
+                                    {transfer.status === 'draft' && (
+                                      <>
+                                        <button
+                                          onClick={() => {
+                                            handleEdit(transfer);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                        >
+                                          <Pencil className="w-4 h-4 mr-2" />
+                                          Edit Transfer
+                                        </button>
+                                        <button
+                                          onClick={() => {
+                                            handleValidate(transfer.id);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                        >
+                                          <CheckCircle2 className="w-4 h-4 mr-2" />
+                                          Validate
+                                        </button>
+                                        <div className="border-t border-gray-200 my-1" />
+                                      </>
+                                    )}
+                                    <button
+                                      onClick={() => {
+                                        handleDuplicate(transfer);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
                                     >
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Delete Transfer
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                      <Copy className="w-4 h-4 mr-2" />
+                                      Duplicate
+                                    </button>
+                                    <button
+                                      onClick={() => setOpenDropdown(null)}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                    >
+                                      <Eye className="w-4 h-4 mr-2" />
+                                      View Details
+                                    </button>
+                                    {transfer.status === 'draft' && (
+                                      <>
+                                        <div className="border-t border-gray-200 my-1" />
+                                        <button
+                                          onClick={() => {
+                                            handleDelete(transfer.id);
+                                            setOpenDropdown(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors text-red-600"
+                                        >
+                                          <Trash2 className="w-4 h-4 mr-2" />
+                                          Delete Transfer
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </td>
                       </tr>

@@ -10,13 +10,6 @@ import { fetchProducts, createProduct, updateProduct, deleteProduct, updateProdu
 import ProductModal from "@/components/ProductModal";
 import { fetchCategories } from "@/api/categories";
 import { useToast } from "@/hooks/use-toast";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 
 export default function Products() {
   const queryClient = useQueryClient();
@@ -27,6 +20,7 @@ export default function Products() {
   const [editingStockId, setEditingStockId] = useState<number | null>(null);
   const [stockValue, setStockValue] = useState<number>(0);
   const [selectedProducts, setSelectedProducts] = useState<number[]>([]);
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
 
   const { data: products, isLoading, error, refetch } = useQuery({
     queryKey: ['products'],
@@ -432,35 +426,57 @@ export default function Products() {
                             >
                               <Pencil className="w-4 h-4" />
                             </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                                >
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
-                                <DropdownMenuItem onClick={() => handleEdit(product)}>
-                                  <Pencil className="w-4 h-4 mr-2" />
-                                  Edit Product
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleStockEdit(product)}>
-                                  <Package className="w-4 h-4 mr-2" />
-                                  Update Stock
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem 
-                                  onClick={() => handleDelete(product.id)}
-                                  className="text-red-600 focus:text-red-600"
-                                >
-                                  <Trash2 className="w-4 h-4 mr-2" />
-                                  Delete Product
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                            <div className="relative">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                                onClick={() => setOpenDropdown(openDropdown === product.id ? null : product.id)}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                              {openDropdown === product.id && (
+                                <>
+                                  <div
+                                    className="fixed inset-0 z-10"
+                                    onClick={() => setOpenDropdown(null)}
+                                  />
+                                  <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-20">
+                                    <button
+                                      onClick={() => {
+                                        handleEdit(product);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                    >
+                                      <Pencil className="w-4 h-4 mr-2" />
+                                      Edit Product
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        handleStockEdit(product);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors"
+                                    >
+                                      <Package className="w-4 h-4 mr-2" />
+                                      Update Stock
+                                    </button>
+                                    <div className="border-t border-gray-200 my-1" />
+                                    <button
+                                      onClick={() => {
+                                        handleDelete(product.id);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm flex items-center hover:bg-gray-100 transition-colors text-red-600"
+                                    >
+                                      <Trash2 className="w-4 h-4 mr-2" />
+                                      Delete Product
+                                    </button>
+                                  </div>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </td>
                       </tr>
