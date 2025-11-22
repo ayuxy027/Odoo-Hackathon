@@ -36,6 +36,8 @@ export default function AdjustmentModal({
 
   useEffect(() => {
     if (adjustment) {
+      // Initialize form data from adjustment prop
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData({
         productId: products.find(p => p.name === adjustment.product)?.id || 0,
         location: adjustment.location || "",

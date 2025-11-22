@@ -34,6 +34,7 @@ export default function DeliveryModal({
   useEffect(() => {
     if (delivery) {
       // For editing, we'd need to fetch the full delivery details
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData({
         customer: delivery.customer || "",
         items: [],

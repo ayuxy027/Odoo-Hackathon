@@ -1,4 +1,4 @@
-import { authenticatedFetch, API_BASE } from './utils';
+import { authenticatedFetch } from './utils';
 
 export interface MoveHistoryEntry {
   id: number;
