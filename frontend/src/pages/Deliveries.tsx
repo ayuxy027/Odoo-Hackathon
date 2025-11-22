@@ -19,9 +19,8 @@ export default function Deliveries() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-primary animate-fade-in">
+            <h1 className="text-3xl font-bold text-foreground animate-fade-in">
               Deliveries
-              <span className="decorative-underline-dashed ml-2 text-rose/60">Outgoing</span>
             </h1>
             <p className="text-muted-foreground mt-1">Manage outgoing stock to customers</p>
           </div>

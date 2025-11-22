@@ -24,11 +24,10 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-primary animate-fade-in">
-              Dashboard
-              <span className="decorative-underline ml-2 text-rose/60">Overview</span>
+            <h1 className="text-3xl font-bold text-foreground animate-fade-in">
+              Dashboard Overview
             </h1>
-            <p className="text-muted-foreground mt-1">Real-time inventory overview</p>
+            <p className="text-muted-foreground mt-1.5">Real-time inventory overview</p>
           </div>
           <Button className="bg-primary hover:bg-primary-dark text-primary-foreground px-4 py-2 rounded-lg shadow-matte-md transition-all hover:scale-[1.02]">
             <TrendingUp className="w-4 h-4 mr-2" />
@@ -71,7 +70,6 @@ export default function Dashboard() {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-foreground">
                   Recent Activity
-                  <span className="decorative-underline-dotted ml-2 text-rose/50 text-sm font-normal">Latest</span>
                 </h2>
                 <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View All</Button>
               </div>
@@ -109,7 +107,6 @@ export default function Dashboard() {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-foreground">
                   Low Stock Alerts
-                  <span className="decorative-underline-dashed ml-2 text-rose/60 text-sm font-normal">Critical</span>
                 </h2>
                 <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View All</Button>
               </div>

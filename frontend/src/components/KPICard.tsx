@@ -37,7 +37,7 @@ export function KPICard({ title, value, icon: Icon, trend, variant = "default" }
             <Icon className="w-6 h-6" />
           </div>
           {trend && (
-            <span className={`text-sm font-medium ${trend.isPositive ? 'text-success' : 'text-destructive'} decorative-underline-dashed`}>
+            <span className={`text-sm font-medium ${trend.isPositive ? 'text-success' : 'text-destructive'}`}>
               {trend.isPositive ? '↑' : '↓'} {trend.value}
             </span>
           )}

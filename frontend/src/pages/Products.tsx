@@ -19,9 +19,8 @@ export default function Products() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-primary animate-fade-in">
+            <h1 className="text-3xl font-bold text-foreground animate-fade-in">
               Products
-              <span className="decorative-underline ml-2 text-rose/60">Inventory</span>
             </h1>
             <p className="text-muted-foreground mt-1">Manage your inventory items</p>
           </div>

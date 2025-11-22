@@ -22,7 +22,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 <div className="h-8 w-px bg-border" />
                 <h2 className="text-lg font-semibold text-foreground">
                   Inventory Management
-                  <span className="decorative-underline-dotted ml-2 text-rose/60">Dashboard</span>
                 </h2>
               </div>
               

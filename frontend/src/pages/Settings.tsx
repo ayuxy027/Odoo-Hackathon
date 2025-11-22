@@ -10,9 +10,8 @@ export default function Settings() {
     <DashboardLayout>
       <div className="space-y-6 max-w-4xl">
         <div>
-          <h1 className="text-3xl font-bold text-primary animate-fade-in">
+          <h1 className="text-3xl font-bold text-foreground animate-fade-in">
             Settings
-            <span className="decorative-underline ml-2 text-rose/60">Preferences</span>
           </h1>
           <p className="text-muted-foreground mt-1">Manage your system preferences</p>
         </div>
@@ -21,7 +20,6 @@ export default function Settings() {
           <div className="p-6">
             <h2 className="text-xl font-semibold text-foreground mb-4">
               Warehouse Configuration
-              <span className="decorative-underline-dotted ml-2 text-rose/50 text-sm font-normal">Setup</span>
             </h2>
             <div className="space-y-4">
               <div>
@@ -43,7 +41,6 @@ export default function Settings() {
           <div className="p-6">
             <h2 className="text-xl font-semibold text-foreground mb-4">
               Profile Settings
-              <span className="decorative-underline-dashed ml-2 text-rose/50 text-sm font-normal">Personal</span>
             </h2>
             <div className="space-y-4">
               <div>

@@ -33,14 +33,14 @@ export function AppSidebar() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-sidebar-foreground">StockMaster</h1>
-            <p className="text-xs text-sidebar-foreground/60 decorative-underline-dotted">Inventory System</p>
+            <p className="text-xs text-sidebar-foreground/60">Inventory System</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[10px] font-semibold">
+          <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[10px] font-semibold px-2">
             Main Menu
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -65,7 +65,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[10px] font-semibold">
+          <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[10px] font-semibold px-2">
             System
           </SidebarGroupLabel>
           <SidebarGroupContent>
