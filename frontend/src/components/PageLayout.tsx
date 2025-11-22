@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Navbar } from "@/common/Navbar";
+import { Footer } from "@/common/Footer";
 
 interface PageLayoutProps {
   children: ReactNode;
@@ -16,6 +17,7 @@ export function PageLayout({ children }: PageLayoutProps) {
           {children}
         </div>
       </div>
+      <Footer />
     </section>
   );
 }
