@@ -3,6 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+import logo from "@/assets/logo.png";
+
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -63,9 +65,9 @@ export const Navbar = () => {
       {/* Logo */}
       <Link to="/" className="absolute left-4 sm:left-6 flex items-center z-10">
         <img
-          src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/dummyLogo/prebuiltuiDummyLogo.svg"
-          alt="Logo"
-          className="h-8"
+          src={logo}
+          alt="StockMaster Logo"
+          className="h-8 w-auto object-contain"
         />
       </Link>
 
@@ -77,11 +79,10 @@ export const Navbar = () => {
             <Link
               key={link.to}
               to={link.to}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isActive(link.to)
-                  ? "bg-indigo-600 text-white"
-                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
-              }`}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive(link.to)
+                ? "bg-indigo-600 text-white"
+                : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
+                }`}
             >
               {link.label}
             </Link>
@@ -96,17 +97,16 @@ export const Navbar = () => {
         >
           <button
             type="button"
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1 ${
-              isInGroup(navGroups.inventory)
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1 ${isInGroup(navGroups.inventory)
                 ? "bg-indigo-600 text-white"
                 : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
-            }`}
+              }`}
           >
             Inventory
             <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === "inventory" ? "rotate-180" : ""}`} />
           </button>
           {openDropdown === "inventory" && (
-            <div 
+            <div
               className="absolute top-full left-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100] transition-opacity duration-200"
               onMouseEnter={() => handleDropdownEnter("inventory")}
               onMouseLeave={handleDropdownLeave}
@@ -121,11 +121,10 @@ export const Navbar = () => {
                       clearTimeout(closeTimeoutRef.current);
                     }
                   }}
-                  className={`block px-4 py-2 text-sm transition-colors duration-150 ${
-                    isActive(link.to)
+                  className={`block px-4 py-2 text-sm transition-colors duration-150 ${isActive(link.to)
                       ? "bg-indigo-50 text-indigo-600 font-medium"
                       : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
-                  }`}
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -142,17 +141,16 @@ export const Navbar = () => {
         >
           <button
             type="button"
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1 ${
-              isInGroup(navGroups.system)
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1 ${isInGroup(navGroups.system)
                 ? "bg-indigo-600 text-white"
                 : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
-            }`}
+              }`}
           >
             System
             <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === "system" ? "rotate-180" : ""}`} />
           </button>
           {openDropdown === "system" && (
-            <div 
+            <div
               className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100] transition-opacity duration-200"
               onMouseEnter={() => handleDropdownEnter("system")}
               onMouseLeave={handleDropdownLeave}
@@ -167,11 +165,10 @@ export const Navbar = () => {
                       clearTimeout(closeTimeoutRef.current);
                     }
                   }}
-                  className={`block px-4 py-2 text-sm transition-colors duration-150 ${
-                    isActive(link.to)
+                  className={`block px-4 py-2 text-sm transition-colors duration-150 ${isActive(link.to)
                       ? "bg-indigo-50 text-indigo-600 font-medium"
                       : "text-gray-700 hover:bg-gray-100 hover:text-indigo-600"
-                  }`}
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -208,11 +205,10 @@ export const Navbar = () => {
                   key={link.to}
                   to={link.to}
                   onClick={closeMenu}
-                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${
-                    isActive(link.to)
-                      ? "bg-indigo-50 text-indigo-600 font-medium"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
+                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${isActive(link.to)
+                    ? "bg-indigo-50 text-indigo-600 font-medium"
+                    : "text-gray-700 hover:bg-gray-100"
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -226,11 +222,10 @@ export const Navbar = () => {
                   key={link.to}
                   to={link.to}
                   onClick={closeMenu}
-                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${
-                    isActive(link.to)
-                      ? "bg-indigo-50 text-indigo-600 font-medium"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
+                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${isActive(link.to)
+                    ? "bg-indigo-50 text-indigo-600 font-medium"
+                    : "text-gray-700 hover:bg-gray-100"
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -244,11 +239,10 @@ export const Navbar = () => {
                   key={link.to}
                   to={link.to}
                   onClick={closeMenu}
-                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${
-                    isActive(link.to)
-                      ? "bg-indigo-50 text-indigo-600 font-medium"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
+                  className={`block px-2 py-2 rounded-md text-sm transition-colors ${isActive(link.to)
+                    ? "bg-indigo-50 text-indigo-600 font-medium"
+                    : "text-gray-700 hover:bg-gray-100"
+                    }`}
                 >
                   {link.label}
                 </Link>
