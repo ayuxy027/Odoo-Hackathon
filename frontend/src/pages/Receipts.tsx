@@ -1,5 +1,6 @@
 import { PageLayout } from "@/components/PageLayout";
 import { StatusBadge } from "@/components/StatusBadge";
+import { StatusDropdown } from "@/components/StatusDropdown";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,9 +10,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchReceipts, createReceipt, updateReceipt, deleteReceipt, validateReceipt } from "@/api/receipts";
 import { fetchProducts } from "@/api/products";
 import ReceiptModal from "@/components/ReceiptModal";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Receipts() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = useState("");
 
   const { data: receipts, isLoading: receiptsLoading, error: receiptsError } = useQuery({
     queryKey: ['receipts'],
@@ -31,15 +35,55 @@ export default function Receipts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
       setIsModalOpen(false);
+      toast({
+        title: "Success",
+        description: "Receipt created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create receipt",
+        variant: "destructive",
+      });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ data, id }) => updateReceipt(id, data),
+    mutationFn: ({ data, id }: { data: any; id: number }) => updateReceipt(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
       setIsModalOpen(false);
       setEditingReceipt(null);
+      toast({
+        title: "Success",
+        description: "Receipt updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update receipt",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: string }) => updateReceipt(id, { status: status as any }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['receipts'] });
+      toast({
+        title: "Success",
+        description: "Status updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update status",
+        variant: "destructive",
+      });
     },
   });
 
@@ -47,6 +91,17 @@ export default function Receipts() {
     mutationFn: deleteReceipt,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
+      toast({
+        title: "Success",
+        description: "Receipt deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete receipt",
+        variant: "destructive",
+      });
     },
   });
 
@@ -54,10 +109,21 @@ export default function Receipts() {
     mutationFn: validateReceipt,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
+      toast({
+        title: "Success",
+        description: "Receipt validated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to validate receipt",
+        variant: "destructive",
+      });
     },
   });
 
-  const handleSubmit = async (data, id) => {
+  const handleSubmit = async (data: any, id?: number) => {
     if (id) {
       await updateMutation.mutateAsync({ data, id });
     } else {
@@ -65,25 +131,51 @@ export default function Receipts() {
     }
   };
 
-  const handleEdit = (receipt) => {
+  const handleEdit = (receipt: any) => {
     setEditingReceipt(receipt);
     setIsModalOpen(true);
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = (id: number) => {
     if (window.confirm("Are you sure you want to delete this receipt?")) {
       deleteMutation.mutate(id);
     }
   };
 
-  const handleValidate = (id) => {
+  const handleValidate = (id: number) => {
     if (window.confirm("Are you sure you want to validate this receipt? This will update stock levels.")) {
       validateMutation.mutate(id);
     }
   };
 
-  if (receiptsLoading || productsLoading) return <div className="flex justify-center items-center h-screen">Loading receipts...</div>;
-  if (receiptsError) return <div className="flex justify-center items-center h-screen">Error loading receipts: {receiptsError.message}</div>;
+  const handleStatusChange = (id: number, newStatus: "draft" | "waiting" | "ready" | "done" | "canceled") => {
+    statusMutation.mutate({ id, status: newStatus });
+  };
+
+  const filteredReceipts = receipts?.filter((receipt) =>
+    receipt.ref.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    receipt.supplier.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+
+  if (receiptsLoading || productsLoading) {
+    return (
+      <PageLayout>
+        <div className="flex justify-center items-center h-screen">
+          <div className="text-gray-600">Loading receipts...</div>
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (receiptsError) {
+    return (
+      <PageLayout>
+        <div className="flex justify-center items-center h-screen">
+          <div className="text-red-600">Error loading receipts: {(receiptsError as Error).message}</div>
+        </div>
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout>
@@ -115,6 +207,8 @@ export default function Receipts() {
                 <Input
                   placeholder="Search receipts by reference or supplier..."
                   className="pl-10 bg-white border-gray-200"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
               <Button variant="outline" className="gap-2 border-gray-200 hover:bg-gray-50 text-gray-700">
@@ -136,61 +230,75 @@ export default function Receipts() {
                   </tr>
                 </thead>
                 <tbody>
-                  {receipts?.map((receipt) => (
-                    <tr
-                      key={receipt.id}
-                      className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
-                    >
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center border border-indigo-200">
-                            <ClipboardList className="w-5 h-5 text-indigo-600" />
-                          </div>
-                          <span className="font-medium text-gray-900">{receipt.ref}</span>
-                        </div>
-                      </td>
-                      <td className="py-4 px-4 text-gray-600">{receipt.supplier}</td>
-                      <td className="py-4 px-4 text-gray-600">{receipt.date}</td>
-                      <td className="py-4 px-4 text-center">
-                        <span className="font-medium text-gray-900">{receipt.items}</span>
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <StatusBadge status={receipt.status} />
-                      </td>
-                      <td className="py-4 px-4 text-right space-x-2">
-                        {receipt.status === 'draft' && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-green-600 border-green-600 hover:bg-green-50"
-                            onClick={() => handleValidate(receipt.id)}
-                          >
-                            Validate
-                          </Button>
-                        )}
-                        {receipt.status === 'draft' && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-blue-600 hover:text-blue-800"
-                              onClick={() => handleEdit(receipt)}
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-red-600 hover:text-red-800"
-                              onClick={() => handleDelete(receipt.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </>
-                        )}
+                  {filteredReceipts.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-8 text-center text-gray-500">
+                        {searchTerm ? "No receipts found matching your search" : "No receipts yet. Create your first receipt!"}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredReceipts.map((receipt) => (
+                      <tr
+                        key={receipt.id}
+                        className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
+                      >
+                        <td className="py-4 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center border border-indigo-200">
+                              <ClipboardList className="w-5 h-5 text-indigo-600" />
+                            </div>
+                            <span className="font-medium text-gray-900">{receipt.ref}</span>
+                          </div>
+                        </td>
+                        <td className="py-4 px-4 text-gray-600">{receipt.supplier}</td>
+                        <td className="py-4 px-4 text-gray-600">{receipt.date}</td>
+                        <td className="py-4 px-4 text-center">
+                          <span className="font-medium text-gray-900">{receipt.items}</span>
+                        </td>
+                        <td className="py-4 px-4 text-center">
+                          <StatusDropdown
+                            currentStatus={receipt.status}
+                            onStatusChange={(newStatus) => handleStatusChange(receipt.id, newStatus)}
+                            disabled={receipt.status === 'done'}
+                          />
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          <div className="flex items-center gap-2 justify-end">
+                            {receipt.status === 'draft' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-green-600 border-green-600 hover:bg-green-50"
+                                onClick={() => handleValidate(receipt.id)}
+                              >
+                                Validate
+                              </Button>
+                            )}
+                            {receipt.status === 'draft' && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                                  onClick={() => handleEdit(receipt)}
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                                  onClick={() => handleDelete(receipt.id)}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

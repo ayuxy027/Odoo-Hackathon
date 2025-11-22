@@ -13,15 +13,16 @@ router.get('/products', (req, res) => {
         p.sku,
         c.name as category,
         p.uom as unit,
-        COALESCE(s.quantity, 0) as stock,
+        COALESCE(SUM(s.quantity), 0) as stock,
         CASE 
-          WHEN COALESCE(s.quantity, 0) = 0 THEN 'out'
-          WHEN COALESCE(s.quantity, 0) < p.reorder_level THEN 'low'
+          WHEN COALESCE(SUM(s.quantity), 0) = 0 THEN 'out'
+          WHEN COALESCE(SUM(s.quantity), 0) < p.reorder_level THEN 'low'
           ELSE 'ready'
         END as status
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
       LEFT JOIN stock s ON p.id = s.product_id
+      GROUP BY p.id, p.name, p.sku, c.name, p.uom, p.reorder_level
       ORDER BY p.name
     `).all();
     
@@ -47,11 +48,12 @@ router.get('/products/:id', (req, res) => {
         p.cost,
         p.supplier,
         p.reorder_level,
-        COALESCE(s.quantity, 0) as stock
+        COALESCE(SUM(s.quantity), 0) as stock
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
       LEFT JOIN stock s ON p.id = s.product_id
       WHERE p.id = ?
+      GROUP BY p.id, p.name, p.sku, p.description, c.name, p.uom, p.price, p.cost, p.supplier, p.reorder_level
     `).get(parseInt(req.params.id));
     
     if (!product) {
@@ -67,7 +69,7 @@ router.get('/products/:id', (req, res) => {
 
 // Create a new product
 router.post('/products', (req, res) => {
-  const { name, sku, description, categoryId, uom, price, cost, supplier, reorderLevel } = req.body;
+  const { name, sku, description, categoryId, uom, price, cost, supplier, reorderLevel, initialStock } = req.body;
 
   if (!name || !sku) {
     return res.status(400).json({ error: 'Name and SKU are required' });
@@ -98,11 +100,13 @@ router.post('/products', (req, res) => {
     const productId = result.lastInsertRowid;
     
     // Initialize stock for the new product in warehouse 1 (Main Storage)
+    // Use initialStock if provided, otherwise default to 0
+    const stockQuantity = initialStock !== undefined ? Number(initialStock) : 0;
     const insertStockStmt = db.prepare(`
       INSERT INTO stock (product_id, warehouse_id, quantity)
-      VALUES (?, 1, 0)
+      VALUES (?, 1, ?)
     `);
-    insertStockStmt.run(productId);
+    insertStockStmt.run(productId, stockQuantity);
     
     // Commit transaction
     db.prepare('COMMIT').run();
@@ -114,15 +118,15 @@ router.post('/products', (req, res) => {
         p.sku,
         c.name as category,
         p.uom as unit,
-        s.quantity as stock,
+        COALESCE(s.quantity, 0) as stock,
         CASE 
-          WHEN s.quantity = 0 THEN 'out'
-          WHEN s.quantity < p.reorder_level THEN 'low'
+          WHEN COALESCE(s.quantity, 0) = 0 THEN 'out'
+          WHEN COALESCE(s.quantity, 0) < p.reorder_level THEN 'low'
           ELSE 'ready'
         END as status
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
-      LEFT JOIN stock s ON p.id = s.product_id
+      LEFT JOIN stock s ON p.id = s.product_id AND s.warehouse_id = 1
       WHERE p.id = ?
     `).get(productId);
     
@@ -181,16 +185,17 @@ router.put('/products/:id', (req, res) => {
         p.sku,
         c.name as category,
         p.uom as unit,
-        s.quantity as stock,
+        COALESCE(SUM(s.quantity), 0) as stock,
         CASE 
-          WHEN s.quantity = 0 THEN 'out'
-          WHEN s.quantity < p.reorder_level THEN 'low'
+          WHEN COALESCE(SUM(s.quantity), 0) = 0 THEN 'out'
+          WHEN COALESCE(SUM(s.quantity), 0) < p.reorder_level THEN 'low'
           ELSE 'ready'
         END as status
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
       LEFT JOIN stock s ON p.id = s.product_id
       WHERE p.id = ?
+      GROUP BY p.id, p.name, p.sku, c.name, p.uom, p.reorder_level
     `).get(productId);
     
     res.json(updatedProduct);
@@ -201,6 +206,67 @@ router.put('/products/:id', (req, res) => {
     
     console.error('Error updating product:', error);
     res.status(500).json({ error: 'Failed to update product' });
+  }
+});
+
+// Update product stock
+router.patch('/products/:id/stock', (req, res) => {
+  const { quantity, warehouseId } = req.body;
+  const productId = parseInt(req.params.id);
+
+  if (quantity === undefined || quantity < 0) {
+    return res.status(400).json({ error: 'Valid quantity is required' });
+  }
+
+  try {
+    const warehouse = warehouseId || 1; // Default to warehouse 1
+    
+    // Check if stock record exists
+    const existingStock = db.prepare(`
+      SELECT id, quantity FROM stock 
+      WHERE product_id = ? AND warehouse_id = ?
+    `).get(productId, warehouse);
+
+    if (existingStock) {
+      // Update existing stock
+      db.prepare(`
+        UPDATE stock 
+        SET quantity = ?, last_updated = CURRENT_TIMESTAMP
+        WHERE product_id = ? AND warehouse_id = ?
+      `).run(quantity, productId, warehouse);
+    } else {
+      // Create new stock record
+      db.prepare(`
+        INSERT INTO stock (product_id, warehouse_id, quantity)
+        VALUES (?, ?, ?)
+      `).run(productId, warehouse, quantity);
+    }
+
+    // Return updated product with new stock
+    const updatedProduct = db.prepare(`
+      SELECT 
+        p.id,
+        p.name,
+        p.sku,
+        c.name as category,
+        p.uom as unit,
+        COALESCE(SUM(s.quantity), 0) as stock,
+        CASE 
+          WHEN COALESCE(SUM(s.quantity), 0) = 0 THEN 'out'
+          WHEN COALESCE(SUM(s.quantity), 0) < p.reorder_level THEN 'low'
+          ELSE 'ready'
+        END as status
+      FROM products p
+      LEFT JOIN categories c ON p.category_id = c.id
+      LEFT JOIN stock s ON p.id = s.product_id
+      WHERE p.id = ?
+      GROUP BY p.id, p.name, p.sku, c.name, p.uom, p.reorder_level
+    `).get(productId);
+
+    res.json(updatedProduct);
+  } catch (error) {
+    console.error('Error updating stock:', error);
+    res.status(500).json({ error: 'Failed to update stock' });
   }
 });
 
@@ -216,7 +282,6 @@ router.delete('/products/:id', (req, res) => {
     db.prepare('DELETE FROM stock WHERE product_id = ?').run(productId);
     
     // Delete document items associated with this product
-    // (This will cascade to stock_documents if no document items reference it)
     db.prepare(`
       DELETE FROM stock_document_items 
       WHERE product_id = ?

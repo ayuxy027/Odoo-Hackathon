@@ -16,6 +16,13 @@ export interface CreateTransferRequest {
   items: Array<{ productId: number; quantity: number }>;
 }
 
+export interface UpdateTransferRequest {
+  source?: string;
+  destination?: string;
+  items?: Array<{ productId: number; quantity: number }>;
+  status?: "draft" | "waiting" | "ready" | "done";
+}
+
 export async function fetchTransfers(): Promise<InternalTransfer[]> {
   const response = await fetch(`${API_BASE}/api/transfers`);
   if (!response.ok) {
@@ -36,7 +43,7 @@ export async function createTransfer(data: CreateTransferRequest): Promise<Inter
   return response.json();
 }
 
-export async function updateTransfer(id: number, data: Partial<CreateTransferRequest>): Promise<InternalTransfer> {
+export async function updateTransfer(id: number, data: UpdateTransferRequest): Promise<InternalTransfer> {
   const response = await fetch(`${API_BASE}/api/transfers/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },

@@ -20,6 +20,7 @@ export interface CreateProductRequest {
   cost?: number;
   supplier?: string;
   reorderLevel?: number;
+  initialStock?: number;
 }
 
 export interface UpdateProductRequest {
@@ -81,4 +82,16 @@ export async function deleteProduct(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error("Failed to delete product");
   }
+}
+
+export async function updateProductStock(id: number, quantity: number, warehouseId?: number): Promise<Product> {
+  const response = await fetch(`${API_BASE}/api/products/${id}/stock`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantity, warehouseId }),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to update stock");
+  }
+  return response.json();
 }

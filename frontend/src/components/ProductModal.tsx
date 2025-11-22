@@ -21,60 +21,45 @@ export default function ProductModal({
   categories 
 }: ProductModalProps) {
   const isEditing = !!product;
-  const [formData, setFormData] = useState<CreateProductRequest>({
+  const [formData, setFormData] = useState<CreateProductRequest & { initialStock?: number }>({
     name: "",
     sku: "",
-    description: "",
     categoryId: undefined,
     uom: "units",
-    price: 0,
-    cost: 0,
-    supplier: "",
-    reorderLevel: 10,
+    initialStock: 0,
   });
   
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (product) {
-      // For editing, we would typically fetch the full product details
-      // For now, we'll use what's available in the product prop
       setFormData({
         name: product.name,
         sku: product.sku,
-        description: "",
         categoryId: categories.find(c => c.name === product.category)?.id,
         uom: product.unit,
-        price: 0, // These would come from the full product details via separate API call
-        cost: 0,  // These would come from the full product details via separate API call
-        supplier: "",
-        reorderLevel: 10, // This would come from the full product details via separate API call
       });
     } else {
       setFormData({
         name: "",
         sku: "",
-        description: "",
         categoryId: undefined,
         uom: "units",
-        price: 0,
-        cost: 0,
-        supplier: "",
-        reorderLevel: 10,
+        initialStock: 0,
       });
     }
-  }, [product, categories]);
+    setErrors({});
+  }, [product, categories, isOpen]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name.includes('Id') ? Number(value) : 
-              name.includes('Level') || name.includes('price') || name.includes('cost') ? Number(value) || 0 : 
+      [name]: name === 'categoryId' ? (value ? Number(value) : undefined) : 
+              name === 'initialStock' ? Number(value) || 0 : 
               value
     }));
     
-    // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -99,38 +84,53 @@ export default function ProductModal({
     if (!validate()) return;
     
     try {
-      await onSubmit(formData, product?.id);
+      const submitData: CreateProductRequest | UpdateProductRequest = {
+        name: formData.name,
+        sku: formData.sku,
+        categoryId: formData.categoryId,
+        uom: formData.uom,
+      };
+      
+      // Add initial stock only for new products
+      if (!isEditing && formData.initialStock !== undefined) {
+        (submitData as any).initialStock = formData.initialStock;
+      }
+      
+      await onSubmit(submitData, product?.id);
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error submitting product:", error);
+      setErrors({ submit: error.message || "Failed to save product" });
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md md:max-w-lg lg:max-w-xl">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Product" : "Add New Product"}</DialogTitle>
+          <DialogTitle className="text-xl font-semibold text-gray-900">
+            {isEditing ? "Edit Product" : "Add New Product"}
+          </DialogTitle>
         </DialogHeader>
         
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Name *
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="name" className="text-sm font-medium text-gray-700">
+              Product Name *
             </Label>
             <Input
               id="name"
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`col-span-3 ${errors.name ? "border-red-500" : ""}`}
-              placeholder="Product Name"
+              className={errors.name ? "border-red-500" : ""}
+              placeholder="Enter product name"
             />
-            {errors.name && <p className="col-start-2 col-span-3 text-sm text-red-500">{errors.name}</p>}
+            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
           </div>
           
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="sku" className="text-right">
+          <div className="space-y-2">
+            <Label htmlFor="sku" className="text-sm font-medium text-gray-700">
               SKU *
             </Label>
             <Input
@@ -138,14 +138,14 @@ export default function ProductModal({
               name="sku"
               value={formData.sku}
               onChange={handleChange}
-              className={`col-span-3 ${errors.sku ? "border-red-500" : ""}`}
-              placeholder="Unique SKU"
+              className={errors.sku ? "border-red-500" : ""}
+              placeholder="Unique SKU code"
             />
-            {errors.sku && <p className="col-start-2 col-span-3 text-sm text-red-500">{errors.sku}</p>}
+            {errors.sku && <p className="text-sm text-red-500">{errors.sku}</p>}
           </div>
           
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="categoryId" className="text-right">
+          <div className="space-y-2">
+            <Label htmlFor="categoryId" className="text-sm font-medium text-gray-700">
               Category *
             </Label>
             <select
@@ -153,7 +153,7 @@ export default function ProductModal({
               name="categoryId"
               value={formData.categoryId || ""}
               onChange={handleChange}
-              className={`col-span-3 p-2 border rounded ${errors.categoryId ? "border-red-500" : "border-gray-300"}`}
+              className={`w-full p-2 border rounded-lg ${errors.categoryId ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-indigo-500`}
             >
               <option value="">Select Category</option>
               {categories.map(category => (
@@ -162,101 +162,67 @@ export default function ProductModal({
                 </option>
               ))}
             </select>
-            {errors.categoryId && <p className="col-start-2 col-span-3 text-sm text-red-500">{errors.categoryId}</p>}
+            {errors.categoryId && <p className="text-sm text-red-500">{errors.categoryId}</p>}
           </div>
           
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="uom" className="text-right">
+          <div className="space-y-2">
+            <Label htmlFor="uom" className="text-sm font-medium text-gray-700">
               Unit of Measure
             </Label>
-            <Input
+            <select
               id="uom"
               name="uom"
               value={formData.uom}
               onChange={handleChange}
-              className="col-span-3"
-              placeholder="e.g. units, kg, pcs"
-            />
+              className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="units">Units</option>
+              <option value="pcs">Pieces</option>
+              <option value="kg">Kilograms</option>
+              <option value="g">Grams</option>
+              <option value="L">Liters</option>
+              <option value="mL">Milliliters</option>
+              <option value="bags">Bags</option>
+              <option value="boxes">Boxes</option>
+            </select>
           </div>
+
+          {!isEditing && (
+            <div className="space-y-2">
+              <Label htmlFor="initialStock" className="text-sm font-medium text-gray-700">
+                Initial Stock
+              </Label>
+              <Input
+                id="initialStock"
+                name="initialStock"
+                type="number"
+                min="0"
+                value={formData.initialStock}
+                onChange={handleChange}
+                className="border-gray-300"
+                placeholder="0"
+              />
+              <p className="text-xs text-gray-500">Set initial stock quantity for this product</p>
+            </div>
+          )}
           
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="price" className="text-right">
-              Price
-            </Label>
-            <Input
-              id="price"
-              name="price"
-              type="number"
-              value={formData.price}
-              onChange={handleChange}
-              className="col-span-3"
-              placeholder="0.00"
-            />
-          </div>
-          
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="cost" className="text-right">
-              Cost
-            </Label>
-            <Input
-              id="cost"
-              name="cost"
-              type="number"
-              value={formData.cost}
-              onChange={handleChange}
-              className="col-span-3"
-              placeholder="0.00"
-            />
-          </div>
-          
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="reorderLevel" className="text-right">
-              Reorder Level
-            </Label>
-            <Input
-              id="reorderLevel"
-              name="reorderLevel"
-              type="number"
-              value={formData.reorderLevel}
-              onChange={handleChange}
-              className="col-span-3"
-              placeholder="10"
-            />
-          </div>
-          
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="supplier" className="text-right">
-              Supplier
-            </Label>
-            <Input
-              id="supplier"
-              name="supplier"
-              value={formData.supplier}
-              onChange={handleChange}
-              className="col-span-3"
-              placeholder="Supplier Name"
-            />
-          </div>
-          
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right">
-              Description
-            </Label>
-            <Input
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              className="col-span-3"
-              placeholder="Product Description"
-            />
-          </div>
+          {errors.submit && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-600">{errors.submit}</p>
+            </div>
+          )}
         </div>
         
         <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-          <Button type="button" onClick={handleSubmit}>
-            {isEditing ? "Update Product" : "Create Product"}
+          <Button type="button" variant="outline" onClick={onClose} className="border-gray-300">
+            Cancel
+          </Button>
+          <Button 
+            type="button" 
+            onClick={handleSubmit}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            {isEditing ? "Update" : "Create"}
           </Button>
         </DialogFooter>
       </DialogContent>
