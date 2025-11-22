@@ -1,24 +1,24 @@
-const API_BASE = "http://localhost:4000";
+const API_BASE = "http://localhost:4000"
 
 export interface HealthResponse {
-  status: "ok" | "degraded" | "down";
+  status: "ok" | "degraded" | "down"
   systems: {
     api: {
-      status: "up" | "down";
-    };
+      status: "up" | "down"
+    }
     database: {
-      status: "up" | "down";
-      driver: string;
-      file: string;
-    };
-  };
-  timestamp: string;
+      status: "up" | "down"
+      driver: string
+      file: string
+    }
+  }
+  timestamp: string
 }
 
 export async function fetchHealthStatus(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE}/api/health`);
+  const response = await fetch(`${API_BASE}/api/health`)
   if (!response.ok) {
-    throw new Error("Failed to fetch health status");
+    throw new Error("Failed to fetch health status")
   }
-  return response.json();
+  return response.json()
 }
