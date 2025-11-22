@@ -2,7 +2,6 @@ const express = require('express')
 const cors = require('cors')
 
 const healthRoutes = require('./routes/health')
-const counterRoutes = require('./routes/counter')
 const productsRoutes = require('./routes/products')
 const receiptsRoutes = require('./routes/receipts')
 const deliveriesRoutes = require('./routes/deliveries')
@@ -24,7 +23,6 @@ app.use('/api', healthRoutes)
 app.use('/api/auth', authRoutes)
 
 // Protected routes - require authentication
-app.use('/api', counterRoutes)
 app.use('/api', productsRoutes)
 app.use('/api', receiptsRoutes)
 app.use('/api', deliveriesRoutes)
