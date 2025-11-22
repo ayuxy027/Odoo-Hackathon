@@ -5,56 +5,56 @@
   /* Base Colors */
   --color-background: hsl(0 0% 99%);
   --color-foreground: hsl(220 25% 15%);
-  
+
   /* Borders & Inputs */
   --color-border: hsl(220 15% 88%);
   --color-input: hsl(220 15% 88%);
   --color-ring: hsl(230 75% 50%);
-  
+
   /* Primary - Professional Indigo Blue */
   --color-primary: hsl(230 75% 50%);
   --color-primary-foreground: hsl(0 0% 100%);
   --color-primary-light: hsl(230 75% 55%);
   --color-primary-dark: hsl(230 75% 45%);
-  
+
   /* Secondary */
   --color-secondary: hsl(220 20% 96%);
   --color-secondary-foreground: hsl(220 25% 15%);
-  
+
   /* Destructive */
   --color-destructive: hsl(0 70% 55%);
   --color-destructive-foreground: hsl(0 0% 100%);
-  
+
   /* Muted */
   --color-muted: hsl(220 15% 96%);
   --color-muted-foreground: hsl(220 15% 45%);
-  
+
   /* Accent - Subtle Rose */
   --color-accent: hsl(340 75% 95%);
   --color-accent-foreground: hsl(340 60% 35%);
-  
+
   /* Rose - For Alerts */
   --color-rose: hsl(340 75% 65%);
   --color-rose-foreground: hsl(0 0% 100%);
   --color-rose-light: hsl(340 75% 95%);
   --color-rose-muted: hsl(340 50% 90%);
-  
+
   /* Success */
   --color-success: hsl(142 60% 50%);
   --color-success-foreground: hsl(0 0% 100%);
-  
+
   /* Warning */
   --color-warning: hsl(38 85% 55%);
   --color-warning-foreground: hsl(0 0% 100%);
-  
+
   /* Popover */
   --color-popover: hsl(0 0% 100%);
   --color-popover-foreground: hsl(220 25% 15%);
-  
+
   /* Card */
   --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(220 25% 15%);
-  
+
   /* Sidebar */
   --color-sidebar: hsl(220 15% 98%);
   --color-sidebar-foreground: hsl(220 25% 15%);
@@ -64,10 +64,10 @@
   --color-sidebar-accent-foreground: hsl(220 25% 15%);
   --color-sidebar-border: hsl(220 15% 88%);
   --color-sidebar-ring: hsl(230 75% 50%);
-  
+
   /* Radius */
   --radius: 0.5rem;
-  
+
   /* Professional Matte Shadows */
   --shadow-matte: 0 1px 3px 0 hsl(220 15% 50% / 0.08), 0 1px 2px -1px hsl(220 15% 50% / 0.04);
   --shadow-matte-md: 0 4px 6px -1px hsl(220 15% 50% / 0.08), 0 2px 4px -2px hsl(220 15% 50% / 0.04);
@@ -93,24 +93,26 @@ body {
 
 /* Professional Animations */
 @keyframes fade-in {
-  from { 
-    opacity: 0; 
-    transform: translateY(10px); 
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @keyframes fade-in-up {
-  from { 
-    opacity: 0; 
-    transform: translateY(20px); 
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -120,4 +122,14 @@ body {
 
 .animate-fade-in-up {
   animation: fade-in-up 0.6s ease-out;
+}
+
+@keyframes scroll {
+  to {
+    transform: translate(calc(-50% - 0.5rem));
+  }
+}
+
+.animate-scroll {
+  animation: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
 }
