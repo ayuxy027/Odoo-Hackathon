@@ -19,26 +19,29 @@ export default function Receipts() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground animate-fade-in">Receipts</h1>
+            <h1 className="text-3xl font-bold text-primary animate-fade-in">
+              Receipts
+              <span className="decorative-underline-dotted ml-2 text-rose/60">Incoming</span>
+            </h1>
             <p className="text-muted-foreground mt-1">Track incoming stock from suppliers</p>
           </div>
-          <Button className="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg shadow-md shadow-sky-500/40 transition-colors">
+          <Button className="bg-primary hover:bg-primary-dark text-primary-foreground px-4 py-2 rounded-lg shadow-matte-md transition-all hover:scale-[1.02]">
             <Plus className="w-4 h-4 mr-2" />
             New Receipt
           </Button>
         </div>
 
-        <Card className="border border-slate-200 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm">
+        <Card className="border border-border bg-card rounded-xl shadow-matte-md">
           <div className="p-6">
             <div className="flex gap-4 mb-6">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search receipts by reference or supplier..."
-                  className="pl-10 bg-background"
+                  className="pl-10 bg-background border-border"
                 />
               </div>
-              <Button variant="outline" className="gap-2">
+              <Button variant="outline" className="gap-2 border-border hover:bg-accent hover:text-accent-foreground">
                 <Filter className="w-4 h-4" />
                 Filters
               </Button>
@@ -47,7 +50,7 @@ export default function Receipts() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                    <tr className="border-b border-slate-200">
+                    <tr className="border-b border-border">
                     <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Reference</th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Supplier</th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Date</th>
@@ -60,11 +63,11 @@ export default function Receipts() {
                   {receipts.map((receipt) => (
                     <tr
                       key={receipt.id}
-                      className="border-b border-slate-200 hover:bg-slate-50 transition-colors"
+                      className="border-b border-border hover:bg-muted/50 transition-colors"
                     >
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 shadow-matte">
                             <ClipboardList className="w-5 h-5 text-primary" />
                           </div>
                           <span className="font-medium text-foreground">{receipt.ref}</span>
@@ -79,7 +82,7 @@ export default function Receipts() {
                         <StatusBadge status={receipt.status} />
                       </td>
                       <td className="py-4 px-4 text-right">
-                        <Button variant="ghost" size="sm">View</Button>
+                        <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View</Button>
                       </td>
                     </tr>
                   ))}

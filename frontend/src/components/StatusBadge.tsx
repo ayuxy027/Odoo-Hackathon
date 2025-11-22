@@ -4,13 +4,13 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   const variants = {
-    draft: "bg-muted text-muted-foreground",
-    waiting: "bg-yellow-100 text-yellow-700 border border-yellow-300",
-    ready: "bg-emerald-100 text-emerald-700 border border-emerald-300",
-    done: "bg-emerald-100 text-emerald-700 border border-emerald-300",
-    canceled: "bg-red-100 text-red-700 border border-red-300",
-    low: "bg-amber-100 text-amber-700 border border-amber-300",
-    out: "bg-red-100 text-red-700 border border-red-300",
+    draft: "bg-muted text-muted-foreground border border-border",
+    waiting: "bg-warning/10 text-warning border border-warning/30",
+    ready: "bg-success/10 text-success border border-success/30",
+    done: "bg-success/10 text-success border border-success/30",
+    canceled: "bg-destructive/10 text-destructive border border-destructive/30",
+    low: "bg-rose-light text-rose border border-rose/30",
+    out: "bg-destructive/10 text-destructive border border-destructive/30",
   };
 
   const labels = {
@@ -25,7 +25,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[status]}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[status]} shadow-matte`}
     >
       {labels[status]}
     </span>

@@ -24,10 +24,13 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground animate-fade-in">Dashboard</h1>
+            <h1 className="text-3xl font-bold text-primary animate-fade-in">
+              Dashboard
+              <span className="decorative-underline ml-2 text-rose/60">Overview</span>
+            </h1>
             <p className="text-muted-foreground mt-1">Real-time inventory overview</p>
           </div>
-          <Button className="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg shadow-md shadow-sky-500/40 transition-colors">
+          <Button className="bg-primary hover:bg-primary-dark text-primary-foreground px-4 py-2 rounded-lg shadow-matte-md transition-all hover:scale-[1.02]">
             <TrendingUp className="w-4 h-4 mr-2" />
             Generate Report
           </Button>
@@ -63,20 +66,23 @@ export default function Dashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="border border-slate-200 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm animate-fade-in-up">
+          <Card className="border border-border bg-card rounded-xl shadow-matte-md animate-fade-in-up">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-foreground">Recent Activity</h2>
-                <Button variant="ghost" size="sm">View All</Button>
+                <h2 className="text-xl font-semibold text-foreground">
+                  Recent Activity
+                  <span className="decorative-underline-dotted ml-2 text-rose/50 text-sm font-normal">Latest</span>
+                </h2>
+                <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View All</Button>
               </div>
               <div className="space-y-4">
                 {recentActivity.map((activity) => (
                   <div
                     key={activity.id}
-                    className="flex items-center justify-between p-4 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
+                    className="flex items-center justify-between p-4 rounded-lg bg-muted hover:bg-muted/80 transition-all border border-border shadow-matte"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 shadow-matte">
                         {activity.type === "Receipt" ? (
                           <ClipboardList className="w-5 h-5 text-primary" />
                         ) : (
@@ -98,17 +104,20 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <Card className="border border-slate-200 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm animate-fade-in-up">
+          <Card className="border border-border bg-card rounded-xl shadow-matte-md animate-fade-in-up">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-foreground">Low Stock Alerts</h2>
-                <Button variant="ghost" size="sm">View All</Button>
+                <h2 className="text-xl font-semibold text-foreground">
+                  Low Stock Alerts
+                  <span className="decorative-underline-dashed ml-2 text-rose/60 text-sm font-normal">Critical</span>
+                </h2>
+                <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-accent-foreground">View All</Button>
               </div>
               <div className="space-y-4">
                 {lowStockItems.map((item, index) => (
                   <div
                     key={index}
-                    className="p-4 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors"
+                    className="p-4 rounded-lg border border-rose/30 bg-rose-light hover:bg-rose-muted transition-all shadow-matte"
                   >
                     <div className="flex items-center justify-between mb-2">
                       <p className="font-medium text-foreground">{item.name}</p>
@@ -119,9 +128,9 @@ export default function Dashboard() {
                       <span>•</span>
                       <span>Min: {item.minimum} {item.unit}</span>
                     </div>
-                    <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+                    <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden border border-border/50">
                       <div
-                        className="h-full bg-warning transition-all"
+                        className="h-full bg-rose transition-all"
                         style={{ width: `${(item.current / item.minimum) * 100}%` }}
                       />
                     </div>

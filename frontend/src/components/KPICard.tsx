@@ -14,30 +14,30 @@ interface KPICardProps {
 
 export function KPICard({ title, value, icon: Icon, trend, variant = "default" }: KPICardProps) {
   const variantStyles = {
-    default: "from-sky-100 to-sky-50 border-sky-200",
-    success: "from-emerald-100 to-emerald-50 border-emerald-200",
-    warning: "from-amber-100 to-amber-50 border-amber-200",
-    destructive: "from-rose-100 to-rose-50 border-rose-200",
+    default: "bg-primary/5 border-primary/20",
+    success: "bg-success/5 border-success/20",
+    warning: "bg-warning/5 border-warning/20",
+    destructive: "bg-destructive/5 border-destructive/20",
   };
 
   const iconStyles = {
-    default: "bg-sky-600 text-white",
-    success: "bg-emerald-600 text-white",
-    warning: "bg-amber-500 text-white",
-    destructive: "bg-rose-600 text-white",
+    default: "bg-primary text-primary-foreground shadow-matte-md",
+    success: "bg-success text-white shadow-matte-md",
+    warning: "bg-warning text-warning-foreground shadow-matte-md",
+    destructive: "bg-destructive text-white shadow-matte-md",
   };
 
   return (
     <Card
-      className={`relative overflow-hidden transition-transform duration-200 hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-br border ${variantStyles[variant]}`}
+      className={`relative overflow-hidden transition-all duration-300 hover:shadow-matte-lg hover:-translate-y-0.5 border ${variantStyles[variant]} group`}
     >
       <div className="p-6">
         <div className="flex items-center justify-between mb-4">
-          <div className={`w-12 h-12 rounded-xl ${iconStyles[variant]} flex items-center justify-center shadow-md`}>
+          <div className={`w-12 h-12 rounded-xl ${iconStyles[variant]} flex items-center justify-center transition-transform group-hover:scale-105`}>
             <Icon className="w-6 h-6" />
           </div>
           {trend && (
-            <span className={`text-sm font-medium ${trend.isPositive ? 'text-success' : 'text-destructive'}`}>
+            <span className={`text-sm font-medium ${trend.isPositive ? 'text-success' : 'text-destructive'} decorative-underline-dashed`}>
               {trend.isPositive ? '↑' : '↓'} {trend.value}
             </span>
           )}

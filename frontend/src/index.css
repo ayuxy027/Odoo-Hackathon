@@ -1,1 +1,110 @@
 @import 'tailwindcss';
+
+/* CSS Variables - Super Light Mode with Rose Accents & Professional Blue/Indigo */
+@theme {
+  /* Colors */
+  --color-background: hsl(0 0% 99%);
+  --color-foreground: hsl(220 25% 15%);
+  
+  --color-border: hsl(220 15% 88%);
+  --color-input: hsl(220 15% 88%);
+  --color-ring: hsl(230 75% 50%);
+  
+  /* Primary - Professional Indigo Blue */
+  --color-primary: hsl(230 75% 50%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-light: hsl(230 75% 55%);
+  --color-primary-dark: hsl(230 75% 45%);
+  
+  /* Secondary */
+  --color-secondary: hsl(220 20% 96%);
+  --color-secondary-foreground: hsl(220 25% 15%);
+  
+  /* Destructive */
+  --color-destructive: hsl(0 70% 55%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  
+  /* Muted */
+  --color-muted: hsl(220 15% 96%);
+  --color-muted-foreground: hsl(220 15% 45%);
+  
+  /* Accent - Light Rose */
+  --color-accent: hsl(340 75% 95%);
+  --color-accent-foreground: hsl(340 60% 35%);
+  
+  /* Rose */
+  --color-rose: hsl(340 75% 65%);
+  --color-rose-foreground: hsl(0 0% 100%);
+  --color-rose-light: hsl(340 75% 95%);
+  --color-rose-muted: hsl(340 50% 90%);
+  
+  /* Success */
+  --color-success: hsl(142 60% 50%);
+  --color-success-foreground: hsl(0 0% 100%);
+  
+  /* Warning */
+  --color-warning: hsl(38 85% 55%);
+  --color-warning-foreground: hsl(0 0% 100%);
+  
+  /* Popover */
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(220 25% 15%);
+  
+  /* Card */
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(220 25% 15%);
+  
+  /* Sidebar */
+  --color-sidebar: hsl(220 15% 98%);
+  --color-sidebar-foreground: hsl(220 25% 15%);
+  --color-sidebar-primary: hsl(230 75% 50%);
+  --color-sidebar-primary-foreground: hsl(0 0% 100%);
+  --color-sidebar-accent: hsl(340 75% 95%);
+  --color-sidebar-accent-foreground: hsl(340 60% 35%);
+  --color-sidebar-border: hsl(220 15% 88%);
+  --color-sidebar-ring: hsl(230 75% 50%);
+  
+  /* Radius */
+  --radius: 0.5rem;
+  
+  /* Shadows */
+  --shadow-matte: 0 1px 3px 0 hsl(220 15% 50% / 0.08), 0 1px 2px -1px hsl(220 15% 50% / 0.04);
+  --shadow-matte-md: 0 4px 6px -1px hsl(220 15% 50% / 0.08), 0 2px 4px -2px hsl(220 15% 50% / 0.04);
+  --shadow-matte-lg: 0 10px 15px -3px hsl(220 15% 50% / 0.08), 0 4px 6px -4px hsl(220 15% 50% / 0.04);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* Aesthetic text decorations */
+.decorative-underline {
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: hsl(340 75% 65% / 0.4);
+  text-underline-offset: 4px;
+}
+
+.decorative-underline-dotted {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: hsl(340 75% 65% / 0.3);
+  text-underline-offset: 4px;
+}
+
+.decorative-underline-dashed {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: hsl(230 75% 50% / 0.3);
+  text-underline-offset: 4px;
+}
