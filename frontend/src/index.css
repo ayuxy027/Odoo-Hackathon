@@ -1,1 +1,36 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+/* Mask button animations */
+@keyframes mask-forward {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+@keyframes mask-reverse {
+  from {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  to {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+}
+
+/* Smooth mask button animation on hover */
+.mask-button {
+  transition: -webkit-mask-position 0.7s steps(22);
+  transition: mask-position 0.7s steps(22);
+  transition: mask-position 0.7s steps(22), -webkit-mask-position 0.7s steps(22);
+}
+
+.group:hover .mask-button {
+  -webkit-mask-position: 0 0 !important;
+  mask-position: 0 0 !important;
+}
