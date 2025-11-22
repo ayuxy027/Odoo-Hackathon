@@ -30,7 +30,7 @@ export async function fetchReceipts(): Promise<Receipt[]> {
   return response.json();
 }
 
-export async function fetchReceipt(id: number): Promise<any> {
+export async function fetchReceipt(id: number): Promise<Receipt> {
   const response = await fetch(`${API_BASE}/api/receipts/${id}`);
   if (!response.ok) {
     throw new Error("Failed to fetch receipt");

@@ -86,10 +86,10 @@ export default function Receipts() {
         description: "Status updated successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to update status",
+        description: error instanceof Error ? error.message : "Failed to update status",
         variant: "destructive",
       });
     },
@@ -104,10 +104,10 @@ export default function Receipts() {
         description: "Receipt deleted successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to delete receipt",
+        description: error instanceof Error ? error.message : "Failed to delete receipt",
         variant: "destructive",
       });
     },
@@ -123,16 +123,16 @@ export default function Receipts() {
         description: "Receipt validated successfully. Stock levels updated.",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to validate receipt",
+        description: error instanceof Error ? error.message : "Failed to validate receipt",
         variant: "destructive",
       });
     },
   });
 
-  const handleSubmit = async (data: any, id?: number) => {
+  const handleSubmit = async (data: { supplier?: string; items?: Array<{ productId: number; quantity: number; unitPrice?: number }>; remarks?: string; status?: "draft" | "waiting" | "ready" | "done" }, id?: number) => {
     if (id) {
       await updateMutation.mutateAsync({ data, id });
     } else {
@@ -140,7 +140,7 @@ export default function Receipts() {
     }
   };
 
-  const handleEdit = (receipt: any) => {
+  const handleEdit = (receipt: { id: number; ref: string; supplier: string; date: string; items: number; status: "draft" | "waiting" | "ready" | "done" }) => {
     setEditingReceipt(receipt);
     setIsModalOpen(true);
   };

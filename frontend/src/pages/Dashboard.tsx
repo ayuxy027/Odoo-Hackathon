@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
   Package, AlertTriangle, ClipboardList, Truck, TrendingUp, ArrowRightLeft, Wrench,
-  RefreshCw, Filter, Calendar, MoreVertical, Edit2, Eye, ExternalLink, ChevronDown
+  RefreshCw, Filter, Calendar, MoreVertical, ExternalLink, ChevronDown
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -74,15 +74,16 @@ export default function Dashboard() {
 
   const statusMutation = useMutation({
     mutationFn: async ({ type, id, status }: { type: string; id: number; status: string }) => {
+      const statusValue = status as "draft" | "waiting" | "ready" | "done" | "canceled";
       switch (type) {
         case 'receipt':
-          return updateReceipt(id, { status: status as any });
+          return updateReceipt(id, { status: statusValue });
         case 'delivery':
-          return updateDelivery(id, { status: status as any });
+          return updateDelivery(id, { status: statusValue });
         case 'transfer':
-          return updateTransfer(id, { status: status as any });
+          return updateTransfer(id, { status: statusValue });
         case 'adjustment':
-          return updateAdjustment(id, { status: status as any });
+          return updateAdjustment(id, { status: statusValue });
         default:
           throw new Error('Unknown type');
       }
@@ -99,7 +100,7 @@ export default function Dashboard() {
         description: "Status updated successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
         description: error.message || "Failed to update status",
@@ -119,10 +120,10 @@ export default function Dashboard() {
         description: "Stock updated successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to update stock",
+        description: error instanceof Error ? error.message : "Failed to update stock",
         variant: "destructive",
       });
     },
@@ -146,7 +147,7 @@ export default function Dashboard() {
     statusMutation.mutate({ type, id, status: newStatus });
   };
 
-  const handleStockEdit = (item: any) => {
+  const handleStockEdit = (item: { id: number; current: number }) => {
     setEditingStockId(item.id);
     setStockValue(item.current);
   };
@@ -342,7 +343,7 @@ export default function Dashboard() {
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusDropdown
-                          currentStatus={activity.status as any}
+                          currentStatus={activity.status as "draft" | "waiting" | "ready" | "done" | "canceled"}
                           onStatusChange={(newStatus) => {
                             const type = activity.type.toLowerCase().replace(' ', '');
                             handleStatusChange(type, activity.id, newStatus);
@@ -388,7 +389,7 @@ export default function Dashboard() {
                 {lowStockItems?.length === 0 ? (
                   <p className="text-gray-500 text-center py-8">No low stock items</p>
                 ) : (
-                  lowStockItems.slice(0, expandedSection === 'lowstock' ? 10 : 5).map((item: any, index: number) => (
+                  lowStockItems.slice(0, expandedSection === 'lowstock' ? 10 : 5).map((item, index: number) => (
                     <div
                       key={index}
                       className="p-4 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 transition-all group"

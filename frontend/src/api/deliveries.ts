@@ -30,7 +30,7 @@ export async function fetchDeliveries(): Promise<Delivery[]> {
   return response.json();
 }
 
-export async function fetchDelivery(id: number): Promise<any> {
+export async function fetchDelivery(id: number): Promise<Delivery> {
   const response = await fetch(`${API_BASE}/api/deliveries/${id}`);
   if (!response.ok) {
     throw new Error("Failed to fetch delivery");

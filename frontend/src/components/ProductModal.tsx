@@ -93,14 +93,14 @@ export default function ProductModal({
       
       // Add initial stock only for new products
       if (!isEditing && formData.initialStock !== undefined) {
-        (submitData as any).initialStock = formData.initialStock;
+        (submitData as { initialStock?: number }).initialStock = formData.initialStock;
       }
       
       await onSubmit(submitData, product?.id);
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error submitting product:", error);
-      setErrors({ submit: error.message || "Failed to save product" });
+      setErrors({ submit: error instanceof Error ? error.message : "Failed to save product" });
     }
   };
 

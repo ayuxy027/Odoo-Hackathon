@@ -1,5 +1,4 @@
 import { PageLayout } from "@/components/PageLayout";
-import { StatusBadge } from "@/components/StatusBadge";
 import { StatusDropdown } from "@/components/StatusDropdown";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,17 +47,17 @@ export default function Deliveries() {
         description: "Delivery created successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to create delivery",
+        description: error instanceof Error ? error.message : "Failed to create delivery",
         variant: "destructive",
       });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ data, id }: { data: any; id: number }) => updateDelivery(id, data),
+    mutationFn: ({ data, id }: { data: { customer?: string; items?: Array<{ productId: number; quantity: number; unitPrice?: number }>; remarks?: string; status?: "draft" | "waiting" | "ready" | "done" }; id: number }) => updateDelivery(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['deliveries'] });
       setIsModalOpen(false);
@@ -68,17 +67,17 @@ export default function Deliveries() {
         description: "Delivery updated successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to update delivery",
+        description: error instanceof Error ? error.message : "Failed to update delivery",
         variant: "destructive",
       });
     },
   });
 
   const statusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: string }) => updateDelivery(id, { status: status as any }),
+    mutationFn: ({ id, status }: { id: number; status: string }) => updateDelivery(id, { status: status as "draft" | "waiting" | "ready" | "done" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['deliveries'] });
       toast({
