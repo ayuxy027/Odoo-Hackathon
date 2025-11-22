@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { AnimatedMaskButton } from "./AnimatedMaskButton"
 
 const leaders = [
   {
@@ -68,9 +67,11 @@ export const HeroSection = () => {
 
       {/* CTA Button */}
       <div className="mt-8">
-        <AnimatedMaskButton to="/dashboard">
-          Start Managing Inventory
-        </AnimatedMaskButton>
+        <Link to="/about">
+          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-6 text-base font-semibold rounded-lg shadow-lg transition-all">
+            Start Managing Inventory
+          </Button>
+        </Link>
       </div>
 
       {/* Leader Images */}
