@@ -26,28 +26,28 @@ export const Navbar = () => {
       {/* Desktop Navigation */}
       <nav className="hidden md:flex items-center gap-8 text-gray-900 text-sm font-normal ml-auto">
         <Link
-          to="/products"
+          to="/"
           className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
         >
-          Products
+          Home
         </Link>
         <Link
-          to="/receipts"
+          to="/dashboard"
           className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
         >
-          Receipts
+          Dashboard
         </Link>
         <Link
-          to="/deliveries"
+          to="/health"
           className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
         >
-          Deliveries
+          Health
         </Link>
         <Link
-          to="/settings"
+          to="/about"
           className="relative pb-1 hover:-translate-y-1 transition-all duration-300 ease-in-out will-change-transform before:content-[''] before:absolute before:z-[-1] before:-bottom-1.5 before:left-0 before:right-0 before:h-1 before:bg-[#A6A6A6] before:rounded-full before:scale-y-0 before:origin-bottom before:transition-transform before:duration-300 before:ease-in-out hover:before:scale-y-100"
         >
-          Settings
+          About
         </Link>
       </nav>
 
@@ -59,32 +59,32 @@ export const Navbar = () => {
         style={{ zIndex: 50 }}
       >
         <Link
-          to="/products"
+          to="/"
           className="hover:text-indigo-600 transition-colors"
           onClick={closeMenu}
         >
-          Products
+          Home
         </Link>
         <Link
-          to="/receipts"
+          to="/dashboard"
           className="hover:text-indigo-600 transition-colors"
           onClick={closeMenu}
         >
-          Receipts
+          Dashboard
         </Link>
         <Link
-          to="/deliveries"
+          to="/health"
           className="hover:text-indigo-600 transition-colors"
           onClick={closeMenu}
         >
-          Deliveries
+          Health
         </Link>
         <Link
-          to="/settings"
+          to="/about"
           className="hover:text-indigo-600 transition-colors"
           onClick={closeMenu}
         >
-          Settings
+          About
         </Link>
         <button
           onClick={closeMenu}
