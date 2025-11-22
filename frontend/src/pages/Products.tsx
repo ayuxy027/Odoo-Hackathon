@@ -3,15 +3,71 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, Package } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { fetchProducts } from "@/api/products";
+import { Plus, Search, Filter, Package, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchProducts, createProduct, updateProduct, deleteProduct } from "@/api/products";
+import ProductModal from "@/components/ProductModal";
+import { fetchCategories } from "@/api/categories";
 
 export default function Products() {
+  const queryClient = useQueryClient();
+
   const { data: products, isLoading, error } = useQuery({
     queryKey: ['products'],
     queryFn: fetchProducts,
   });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: fetchCategories,
+  });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+
+  const createMutation = useMutation({
+    mutationFn: createProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      setIsModalOpen(false);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ data, id }) => updateProduct(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      setIsModalOpen(false);
+      setEditingProduct(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+
+  const handleSubmit = async (data, id) => {
+    if (id) {
+      await updateMutation.mutateAsync({ data, id });
+    } else {
+      await createMutation.mutateAsync(data);
+    }
+  };
+
+  const handleEdit = (product) => {
+    setEditingProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm("Are you sure you want to delete this product?")) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   if (isLoading) return <div className="flex justify-center items-center h-screen">Loading products...</div>;
   if (error) return <div className="flex justify-center items-center h-screen">Error loading products: {error.message}</div>;
@@ -26,7 +82,13 @@ export default function Products() {
             </h1>
             <p className="text-gray-600 mt-2">Manage your inventory items</p>
           </div>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]">
+          <Button
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
+            onClick={() => {
+              setEditingProduct(null);
+              setIsModalOpen(true);
+            }}
+          >
             <Plus className="w-5 h-5 mr-2" />
             Add Product
           </Button>
@@ -82,8 +144,23 @@ export default function Products() {
                       <td className="py-4 px-4 text-center">
                         <StatusBadge status={product.status} />
                       </td>
-                      <td className="py-4 px-4 text-right">
-                        <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View</Button>
+                      <td className="py-4 px-4 text-right space-x-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-blue-600 hover:text-blue-800"
+                          onClick={() => handleEdit(product)}
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600 hover:text-red-800"
+                          onClick={() => handleDelete(product.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -92,6 +169,17 @@ export default function Products() {
             </div>
           </div>
         </Card>
+
+        <ProductModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingProduct(null);
+          }}
+          onSubmit={handleSubmit}
+          product={editingProduct}
+          categories={categories}
+        />
       </div>
     </PageLayout>
   );

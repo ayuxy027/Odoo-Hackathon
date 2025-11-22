@@ -2,10 +2,14 @@ import { PageLayout } from "@/components/PageLayout";
 import { KPICard } from "@/components/KPICard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
-import { Package, AlertTriangle, ClipboardList, Truck, TrendingUp } from "lucide-react";
+import { Package, AlertTriangle, ClipboardList, Truck, TrendingUp, ArrowRightLeft, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { fetchDashboardKPIs, fetchRecentActivity, fetchLowStockItems } from "@/api/dashboard";
+import { fetchReceipts } from "@/api/receipts";
+import { fetchDeliveries } from "@/api/deliveries";
+import { fetchTransfers } from "@/api/transfers";
+import { fetchAdjustments } from "@/api/adjustments";
 
 export default function Dashboard() {
   const { data: kpis, isLoading: kpisLoading, error: kpisError } = useQuery({
@@ -23,7 +27,34 @@ export default function Dashboard() {
     queryFn: fetchLowStockItems,
   });
 
-  if (kpisLoading || recentActivityLoading || lowStockLoading) {
+  // Fetch summary data for each module
+  const { data: recentReceipts } = useQuery({
+    queryKey: ['recentReceipts'],
+    queryFn: () => fetchReceipts().then(res => res.slice(0, 5)),
+    staleTime: 30000, // 30 seconds
+  });
+
+  const { data: recentDeliveries } = useQuery({
+    queryKey: ['recentDeliveries'],
+    queryFn: () => fetchDeliveries().then(res => res.slice(0, 5)),
+    staleTime: 30000,
+  });
+
+  const { data: recentTransfers } = useQuery({
+    queryKey: ['recentTransfers'],
+    queryFn: () => fetchTransfers().then(res => res.slice(0, 5)),
+    staleTime: 30000,
+  });
+
+  const { data: recentAdjustments } = useQuery({
+    queryKey: ['recentAdjustments'],
+    queryFn: () => fetchAdjustments().then(res => res.slice(0, 5)),
+    staleTime: 30000,
+  });
+
+  const isLoading = kpisLoading || recentActivityLoading || lowStockLoading;
+
+  if (isLoading) {
     return <div className="flex justify-center items-center h-screen">Loading dashboard...</div>;
   }
 
@@ -49,6 +80,7 @@ export default function Dashboard() {
           </Button>
         </div>
 
+        {/* KPI Cards Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <KPICard
             title="Total Products"
@@ -78,7 +110,9 @@ export default function Dashboard() {
           />
         </div>
 
+        {/* Module Summary Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Recent Activity */}
           <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -97,8 +131,12 @@ export default function Dashboard() {
                       <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center border border-indigo-200">
                         {activity.type === "Receipt" ? (
                           <ClipboardList className="w-5 h-5 text-indigo-600" />
-                        ) : (
+                        ) : activity.type === "Delivery" ? (
                           <Truck className="w-5 h-5 text-indigo-600" />
+                        ) : activity.type === "Internal Transfer" ? (
+                          <ArrowRightLeft className="w-5 h-5 text-indigo-600" />
+                        ) : (
+                          <Wrench className="w-5 h-5 text-indigo-600" />
                         )}
                       </div>
                       <div>
@@ -116,6 +154,7 @@ export default function Dashboard() {
             </div>
           </Card>
 
+          {/* Low Stock Alerts */}
           <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -147,6 +186,117 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Module Summaries */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Recent Receipts */}
+          <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
+            <div className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                  <ClipboardList className="w-5 h-5 text-blue-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900">Receipts</h3>
+              </div>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {recentReceipts?.map((receipt) => (
+                  <div key={receipt.id} className="text-sm">
+                    <div className="font-medium text-gray-900 truncate">{receipt.ref}</div>
+                    <div className="text-gray-600">{receipt.supplier}</div>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>{receipt.items} items</span>
+                      <StatusBadge status={receipt.status} size="sm" />
+                    </div>
+                  </div>
+                ))}
+                {(!recentReceipts || recentReceipts.length === 0) && (
+                  <p className="text-gray-500 text-sm">No recent receipts</p>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          {/* Recent Deliveries */}
+          <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
+            <div className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+                  <Truck className="w-5 h-5 text-green-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900">Deliveries</h3>
+              </div>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {recentDeliveries?.map((delivery) => (
+                  <div key={delivery.id} className="text-sm">
+                    <div className="font-medium text-gray-900 truncate">{delivery.ref}</div>
+                    <div className="text-gray-600">{delivery.customer}</div>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>{delivery.items} items</span>
+                      <StatusBadge status={delivery.status} size="sm" />
+                    </div>
+                  </div>
+                ))}
+                {(!recentDeliveries || recentDeliveries.length === 0) && (
+                  <p className="text-gray-500 text-sm">No recent deliveries</p>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          {/* Recent Transfers */}
+          <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
+            <div className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
+                  <ArrowRightLeft className="w-5 h-5 text-purple-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900">Transfers</h3>
+              </div>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {recentTransfers?.map((transfer) => (
+                  <div key={transfer.id} className="text-sm">
+                    <div className="font-medium text-gray-900 truncate">{transfer.ref}</div>
+                    <div className="text-gray-600">{transfer.source} → {transfer.destination}</div>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>{transfer.items} items</span>
+                      <StatusBadge status={transfer.status} size="sm" />
+                    </div>
+                  </div>
+                ))}
+                {(!recentTransfers || recentTransfers.length === 0) && (
+                  <p className="text-gray-500 text-sm">No recent transfers</p>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          {/* Recent Adjustments */}
+          <Card className="border border-gray-200 bg-white rounded-xl shadow-lg animate-fade-in-up">
+            <div className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
+                  <Wrench className="w-5 h-5 text-orange-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900">Adjustments</h3>
+              </div>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {recentAdjustments?.map((adjustment) => (
+                  <div key={adjustment.id} className="text-sm">
+                    <div className="font-medium text-gray-900 truncate">{adjustment.ref}</div>
+                    <div className="text-gray-600">{adjustment.product}</div>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>{adjustment.difference > 0 ? '+' : ''}{adjustment.difference}</span>
+                      <StatusBadge status={adjustment.status} size="sm" />
+                    </div>
+                  </div>
+                ))}
+                {(!recentAdjustments || recentAdjustments.length === 0) && (
+                  <p className="text-gray-500 text-sm">No recent adjustments</p>
+                )}
               </div>
             </div>
           </Card>

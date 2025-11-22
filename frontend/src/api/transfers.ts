@@ -57,3 +57,13 @@ export async function deleteTransfer(id: number): Promise<void> {
   }
 }
 
+export async function validateTransfer(id: number): Promise<InternalTransfer> {
+  const response = await fetch(`${API_BASE}/api/transfers/${id}/validate`, {
+    method: "POST",
+  });
+  if (!response.ok) {
+    throw new Error("Failed to validate transfer");
+  }
+  return response.json();
+}
+

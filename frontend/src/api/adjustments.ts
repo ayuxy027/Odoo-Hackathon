@@ -63,3 +63,13 @@ export async function deleteAdjustment(id: number): Promise<void> {
   }
 }
 
+export async function validateAdjustment(id: number): Promise<StockAdjustment> {
+  const response = await fetch(`${API_BASE}/api/adjustments/${id}/validate`, {
+    method: "POST",
+  });
+  if (!response.ok) {
+    throw new Error("Failed to validate adjustment");
+  }
+  return response.json();
+}
+

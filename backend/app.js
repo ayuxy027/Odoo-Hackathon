@@ -10,6 +10,7 @@ const transfersRoutes = require('./routes/transfers')
 const adjustmentsRoutes = require('./routes/adjustments')
 const moveHistoryRoutes = require('./routes/moveHistory')
 const dashboardRoutes = require('./routes/dashboard')
+const categoriesRoutes = require('./routes/categories')
 
 const app = express()
 
@@ -31,5 +32,6 @@ app.use('/api', transfersRoutes)
 app.use('/api', adjustmentsRoutes)
 app.use('/api', moveHistoryRoutes)
 app.use('/api', dashboardRoutes)
+app.use('/api', categoriesRoutes)
 
 module.exports = app

@@ -3,12 +3,87 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, ArrowRightLeft } from "lucide-react";
-import { internalTransfers } from "@/lib/data";
+import { Plus, Search, Filter, ArrowRightLeft, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchTransfers, createTransfer, updateTransfer, deleteTransfer, validateTransfer } from "@/api/transfers";
+import { fetchProducts } from "@/api/products";
+import TransferModal from "@/components/TransferModal";
 
 export default function InternalTransfers() {
-  const [showForm, setShowForm] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: transfers, isLoading: transfersLoading, error: transfersError } = useQuery({
+    queryKey: ['transfers'],
+    queryFn: fetchTransfers,
+  });
+
+  const { data: products = [], isLoading: productsLoading } = useQuery({
+    queryKey: ['products'],
+    queryFn: fetchProducts,
+  });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTransfer, setEditingTransfer] = useState(null);
+
+  const createMutation = useMutation({
+    mutationFn: createTransfer,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transfers'] });
+      setIsModalOpen(false);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ data, id }) => updateTransfer(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transfers'] });
+      setIsModalOpen(false);
+      setEditingTransfer(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteTransfer,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transfers'] });
+    },
+  });
+
+  const validateMutation = useMutation({
+    mutationFn: validateTransfer,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transfers'] });
+    },
+  });
+
+  const handleSubmit = async (data, id) => {
+    if (id) {
+      await updateMutation.mutateAsync({ data, id });
+    } else {
+      await createMutation.mutateAsync(data);
+    }
+  };
+
+  const handleEdit = (transfer) => {
+    setEditingTransfer(transfer);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm("Are you sure you want to delete this transfer?")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  const handleValidate = (id) => {
+    if (window.confirm("Are you sure you want to validate this transfer? This will update stock levels.")) {
+      validateMutation.mutate(id);
+    }
+  };
+
+  if (transfersLoading || productsLoading) return <div className="flex justify-center items-center h-screen">Loading transfers...</div>;
+  if (transfersError) return <div className="flex justify-center items-center h-screen">Error loading transfers: {transfersError.message}</div>;
 
   return (
     <PageLayout>
@@ -20,59 +95,17 @@ export default function InternalTransfers() {
             </h1>
             <p className="text-gray-600 mt-2">Transfer stock between locations</p>
           </div>
-          <Button 
-            onClick={() => setShowForm(!showForm)}
+          <Button
             className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
+            onClick={() => {
+              setEditingTransfer(null);
+              setIsModalOpen(true);
+            }}
           >
             <Plus className="w-5 h-5 mr-2" />
             New Transfer
           </Button>
         </div>
-
-        {showForm && (
-          <Card className="border border-gray-200 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Create New Transfer</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Source Location</label>
-                <Input placeholder="Select source location" className="bg-white border-gray-200" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Destination Location</label>
-                <Input placeholder="Select destination location" className="bg-white border-gray-200" />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Items</label>
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    <Input placeholder="Product" className="flex-1 bg-white border-gray-200" />
-                    <Input type="number" placeholder="Quantity" className="w-32 bg-white border-gray-200" />
-                    <Button variant="ghost" size="sm" className="text-gray-600">Remove</Button>
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full border-gray-200 text-gray-700">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Item
-                  </Button>
-                </div>
-              </div>
-              <div className="md:col-span-2 flex gap-2">
-                <Button 
-                  onClick={() => setShowForm(false)}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white flex-1"
-                >
-                  Create Transfer
-                </Button>
-                <Button 
-                  onClick={() => setShowForm(false)}
-                  variant="outline"
-                  className="flex-1 border-gray-200 text-gray-700"
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </Card>
-        )}
 
         <Card className="border border-gray-200 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg">
           <div className="p-6">
@@ -104,7 +137,7 @@ export default function InternalTransfers() {
                   </tr>
                 </thead>
                 <tbody>
-                  {internalTransfers.map((transfer) => (
+                  {transfers?.map((transfer) => (
                     <tr
                       key={transfer.id}
                       className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
@@ -126,8 +159,37 @@ export default function InternalTransfers() {
                         <StatusBadge status={transfer.status} />
                       </td>
                       <td className="py-4 px-4 text-gray-600">{transfer.date}</td>
-                      <td className="py-4 px-4 text-right">
-                        <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View</Button>
+                      <td className="py-4 px-4 text-right space-x-2">
+                        {transfer.status === 'draft' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-green-600 border-green-600 hover:bg-green-50"
+                            onClick={() => handleValidate(transfer.id)}
+                          >
+                            Validate
+                          </Button>
+                        )}
+                        {transfer.status === 'draft' && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-blue-600 hover:text-blue-800"
+                              onClick={() => handleEdit(transfer)}
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-600 hover:text-red-800"
+                              onClick={() => handleDelete(transfer.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -136,6 +198,17 @@ export default function InternalTransfers() {
             </div>
           </div>
         </Card>
+
+        <TransferModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingTransfer(null);
+          }}
+          onSubmit={handleSubmit}
+          transfer={editingTransfer}
+          products={products}
+        />
       </div>
     </PageLayout>
   );

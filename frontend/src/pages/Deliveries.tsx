@@ -3,18 +3,87 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, Truck } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { fetchDeliveries } from "@/api/deliveries";
+import { Plus, Search, Filter, Truck, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchDeliveries, createDelivery, updateDelivery, deleteDelivery, validateDelivery } from "@/api/deliveries";
+import { fetchProducts } from "@/api/products";
+import DeliveryModal from "@/components/DeliveryModal";
 
 export default function Deliveries() {
-  const { data: deliveries, isLoading, error } = useQuery({
+  const queryClient = useQueryClient();
+
+  const { data: deliveries, isLoading: deliveriesLoading, error: deliveriesError } = useQuery({
     queryKey: ['deliveries'],
     queryFn: fetchDeliveries,
   });
 
-  if (isLoading) return <div className="flex justify-center items-center h-screen">Loading deliveries...</div>;
-  if (error) return <div className="flex justify-center items-center h-screen">Error loading deliveries: {error.message}</div>;
+  const { data: products = [], isLoading: productsLoading } = useQuery({
+    queryKey: ['products'],
+    queryFn: fetchProducts,
+  });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingDelivery, setEditingDelivery] = useState(null);
+
+  const createMutation = useMutation({
+    mutationFn: createDelivery,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['deliveries'] });
+      setIsModalOpen(false);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ data, id }) => updateDelivery(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['deliveries'] });
+      setIsModalOpen(false);
+      setEditingDelivery(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteDelivery,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['deliveries'] });
+    },
+  });
+
+  const validateMutation = useMutation({
+    mutationFn: validateDelivery,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['deliveries'] });
+    },
+  });
+
+  const handleSubmit = async (data, id) => {
+    if (id) {
+      await updateMutation.mutateAsync({ data, id });
+    } else {
+      await createMutation.mutateAsync(data);
+    }
+  };
+
+  const handleEdit = (delivery) => {
+    setEditingDelivery(delivery);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm("Are you sure you want to delete this delivery?")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  const handleValidate = (id) => {
+    if (window.confirm("Are you sure you want to validate this delivery? This will update stock levels.")) {
+      validateMutation.mutate(id);
+    }
+  };
+
+  if (deliveriesLoading || productsLoading) return <div className="flex justify-center items-center h-screen">Loading deliveries...</div>;
+  if (deliveriesError) return <div className="flex justify-center items-center h-screen">Error loading deliveries: {deliveriesError.message}</div>;
 
   return (
     <PageLayout>
@@ -26,7 +95,13 @@ export default function Deliveries() {
             </h1>
             <p className="text-gray-600 mt-2">Manage outgoing stock to customers</p>
           </div>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]">
+          <Button
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-[1.02]"
+            onClick={() => {
+              setEditingDelivery(null);
+              setIsModalOpen(true);
+            }}
+          >
             <Plus className="w-5 h-5 mr-2" />
             New Delivery
           </Button>
@@ -82,8 +157,37 @@ export default function Deliveries() {
                       <td className="py-4 px-4 text-center">
                         <StatusBadge status={delivery.status} />
                       </td>
-                      <td className="py-4 px-4 text-right">
-                        <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">View</Button>
+                      <td className="py-4 px-4 text-right space-x-2">
+                        {delivery.status === 'draft' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-green-600 border-green-600 hover:bg-green-50"
+                            onClick={() => handleValidate(delivery.id)}
+                          >
+                            Validate
+                          </Button>
+                        )}
+                        {delivery.status === 'draft' && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-blue-600 hover:text-blue-800"
+                              onClick={() => handleEdit(delivery)}
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-600 hover:text-red-800"
+                              onClick={() => handleDelete(delivery.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -92,6 +196,17 @@ export default function Deliveries() {
             </div>
           </div>
         </Card>
+
+        <DeliveryModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingDelivery(null);
+          }}
+          onSubmit={handleSubmit}
+          delivery={editingDelivery}
+          products={products}
+        />
       </div>
     </PageLayout>
   );
