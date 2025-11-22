@@ -1,11 +1,13 @@
 # StockMaster - Inventory Management System
 
 ## Product Overview
+
 StockMaster is a modern, full-stack inventory management system designed for small to medium businesses. Built with React 19 + TypeScript and Express + SQLite, it provides real-time stock tracking, product management, and inventory analytics with a clean, intuitive interface.
 
 ## Technical Stack
 
 ### Frontend
+
 - **Framework:** React 19 with TypeScript
 - **Build Tool:** Vite 7.2.4
 - **Styling:** Tailwind CSS v4.1.17
@@ -13,12 +15,14 @@ StockMaster is a modern, full-stack inventory management system designed for sma
 - **Type Checking:** TypeScript 5.9.3
 
 ### Backend
+
 - **Runtime:** Node.js
 - **Framework:** Express.js v4.21.2
 - **Database:** SQLite3 with better-sqlite3 v11.8.1
 - **Dev Tools:** Nodemon for hot-reloading
 
 ### Development
+
 - **Ports:** Frontend :5173, Backend :4000
 - **Launch:** Single `./dev.sh` script
 - **Auto-install:** Dependencies installed on first run
@@ -30,6 +34,7 @@ StockMaster is a modern, full-stack inventory management system designed for sma
 **Description:** Complete CRUD system for inventory products with search and filtering capabilities.
 
 **Functionality:**
+
 - Create products with SKU, name, description, category, price, and cost
 - Edit existing product information
 - Delete products with confirmation
@@ -39,23 +44,25 @@ StockMaster is a modern, full-stack inventory management system designed for sma
 - View detailed product information
 
 **Data Model:**
+
 ```typescript
 interface Product {
-  id: string;
-  sku: string;              // Unique product code
-  name: string;
-  description: string | null;
-  category: string;
-  price: number;
-  cost: number;
-  supplier: string | null;
-  reorderLevel: number;     // Minimum stock alert level
-  createdAt: string;
-  updatedAt: string;
+  id: string
+  sku: string // Unique product code
+  name: string
+  description: string | null
+  category: string
+  price: number
+  cost: number
+  supplier: string | null
+  reorderLevel: number // Minimum stock alert level
+  createdAt: string
+  updatedAt: string
 }
 ```
 
 **API Endpoints:**
+
 - `POST /api/products` - Create product
 - `GET /api/products` - List all products (with pagination)
 - `GET /api/products/:id` - Get single product
@@ -68,6 +75,7 @@ interface Product {
 **Description:** Real-time stock level management with transaction history and automatic alerts.
 
 **Functionality:**
+
 - View current stock levels for all products
 - Record stock-in operations (purchases, returns)
 - Record stock-out operations (sales, damages)
@@ -77,29 +85,31 @@ interface Product {
 - Stock valuation calculations
 
 **Data Model:**
+
 ```typescript
 interface Stock {
-  productId: string;
-  quantity: number;
-  location: string;
-  lastUpdated: string;
+  productId: string
+  quantity: number
+  location: string
+  lastUpdated: string
 }
 
 interface StockTransaction {
-  id: string;
-  productId: string;
-  type: 'IN' | 'OUT' | 'ADJUSTMENT';
-  quantity: number;
-  previousQuantity: number;
-  newQuantity: number;
-  reason: string;
-  reference: string | null;
-  performedBy: string;
-  timestamp: string;
+  id: string
+  productId: string
+  type: "IN" | "OUT" | "ADJUSTMENT"
+  quantity: number
+  previousQuantity: number
+  newQuantity: number
+  reason: string
+  reference: string | null
+  performedBy: string
+  timestamp: string
 }
 ```
 
 **API Endpoints:**
+
 - `GET /api/stock` - Get all stock levels
 - `GET /api/stock/:productId` - Get stock for specific product
 - `POST /api/stock/transaction` - Record stock movement
@@ -111,6 +121,7 @@ interface StockTransaction {
 **Description:** Real-time metrics and insights for inventory management decisions.
 
 **Functionality:**
+
 - Total products count
 - Total inventory value calculation
 - Low stock alerts count
@@ -120,22 +131,24 @@ interface StockTransaction {
 - Category-wise distribution
 
 **Data Model:**
+
 ```typescript
 interface DashboardMetrics {
-  totalProducts: number;
-  totalStockValue: number;
-  lowStockCount: number;
-  outOfStockCount: number;
-  recentTransactions: StockTransaction[];
+  totalProducts: number
+  totalStockValue: number
+  lowStockCount: number
+  outOfStockCount: number
+  recentTransactions: StockTransaction[]
   topProducts: Array<{
-    product: Product;
-    stockLevel: number;
-    value: number;
-  }>;
+    product: Product
+    stockLevel: number
+    value: number
+  }>
 }
 ```
 
 **API Endpoints:**
+
 - `GET /api/dashboard/metrics` - Get all statistics
 - `GET /api/dashboard/recent-activity` - Last 10 transactions
 
@@ -144,23 +157,26 @@ interface DashboardMetrics {
 **Description:** Organize products into categories for better inventory organization.
 
 **Functionality:**
+
 - Create product categories
 - Edit/delete categories
 - View product count per category
 - Category-based filtering
 
 **Data Model:**
+
 ```typescript
 interface Category {
-  id: string;
-  name: string;
-  description: string | null;
-  productCount: number;
-  createdAt: string;
+  id: string
+  name: string
+  description: string | null
+  productCount: number
+  createdAt: string
 }
 ```
 
 **API Endpoints:**
+
 - `POST /api/categories` - Create category
 - `GET /api/categories` - List all categories
 - `PUT /api/categories/:id` - Update category
@@ -169,6 +185,7 @@ interface Category {
 ## Database Schema
 
 ### Products Table
+
 ```sql
 CREATE TABLE products (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -189,6 +206,7 @@ CREATE INDEX idx_products_name ON products(name);
 ```
 
 ### Stock Table
+
 ```sql
 CREATE TABLE stock (
   product_id INTEGER PRIMARY KEY,
@@ -200,6 +218,7 @@ CREATE TABLE stock (
 ```
 
 ### Stock Transactions Table
+
 ```sql
 CREATE TABLE stock_transactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -219,6 +238,7 @@ CREATE INDEX idx_transactions_timestamp ON stock_transactions(timestamp DESC);
 ```
 
 ### Categories Table
+
 ```sql
 CREATE TABLE categories (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -233,18 +253,21 @@ CREATE TABLE categories (
 ### Key Workflows
 
 **1. Adding a New Product**
+
 1. Navigate to Products page
 2. Click "Add Product" button
 3. Fill form: SKU, name, category, price, cost, initial stock
 4. Submit → Product created with initial stock transaction
 
 **2. Recording Stock Movement**
+
 1. Click "Adjust Stock" on any product
 2. Select transaction type (IN/OUT/ADJUSTMENT)
 3. Enter quantity and reason
 4. Submit → Stock updated, transaction logged, alerts triggered if needed
 
 **3. Dashboard Overview**
+
 1. Land on dashboard
 2. View key metrics at top
 3. See recent transactions
@@ -254,6 +277,7 @@ CREATE TABLE categories (
 ### UI Components
 
 **Design System:**
+
 - **Colors:** Stone palette (900 for primary, 500 for secondary, 50 for backgrounds)
 - **Typography:** Sans-serif, tracking-tight for headings
 - **Spacing:** Consistent 4/8/16/24px scale
@@ -261,6 +285,7 @@ CREATE TABLE categories (
 - **Transitions:** Smooth 200-300ms animations
 
 **Key Components:**
+
 - Product cards with quick actions
 - Data tables with sorting and pagination
 - Modal forms for add/edit operations
@@ -271,24 +296,28 @@ CREATE TABLE categories (
 ## Implementation Status
 
 ### Current State (Template)
+
 - ✅ Application shell with routing
 - ✅ Counter demo (reference implementation)
 - ✅ Health monitoring system
 - ✅ API architecture setup
 
 ### Phase 1 (Next Sprint)
+
 - [ ] Database schema setup (products, stock, categories, transactions)
 - [ ] Product CRUD API endpoints
 - [ ] Product management UI (list, add, edit, delete)
 - [ ] Category management system
 
 ### Phase 2
+
 - [ ] Stock tracking API endpoints
 - [ ] Stock transaction recording UI
 - [ ] Transaction history view
 - [ ] Low stock alerts
 
 ### Phase 3
+
 - [ ] Dashboard metrics implementation
 - [ ] Dashboard UI with charts
 - [ ] Search and filter functionality
@@ -299,33 +328,35 @@ CREATE TABLE categories (
 ### Code Patterns
 
 **Backend Structure (Follow Counter Example):**
+
 ```javascript
 // 1. Create route file: backend/routes/products.js
-const express = require('express')
-const { getProducts, createProduct } = require('../db/productsDb')
+const express = require("express")
+const { getProducts, createProduct } = require("../db/productsDb")
 const router = express.Router()
 
-router.get('/products', (req, res) => {
+router.get("/products", (req, res) => {
   const products = getProducts()
   res.json({ products })
 })
 
 // 2. Register in backend/app.js
-app.use('/api', productRoutes)
+app.use("/api", productRoutes)
 
 // 3. Database functions in backend/db/productsDb.js
-const db = require('./sqlite').db
-const getStmt = db.prepare('SELECT * FROM products')
+const db = require("./sqlite").db
+const getStmt = db.prepare("SELECT * FROM products")
 function getProducts() {
   return getStmt.all()
 }
 ```
 
 **Frontend Structure (Follow Counter Hook Pattern):**
+
 ```typescript
 // 1. API client: frontend/src/api/products.ts
 export async function fetchProducts() {
-  const res = await fetch('http://localhost:4000/api/products')
+  const res = await fetch("http://localhost:4000/api/products")
   return res.json()
 }
 
@@ -333,37 +364,39 @@ export async function fetchProducts() {
 export function useProducts() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
-  
+
   useEffect(() => {
-    fetchProducts().then(data => {
+    fetchProducts().then((data) => {
       setProducts(data.products)
       setLoading(false)
     })
   }, [])
-  
+
   return { products, loading }
 }
 
 // 3. Page component: frontend/src/pages/Products.tsx
-import { useProducts } from '../hooks/useProducts'
+import { useProducts } from "../hooks/useProducts"
 export default function ProductsPage() {
   const { products, loading } = useProducts()
   return <div>{/* UI here */}</div>
 }
 
 // 4. Add route in frontend/src/App.tsx
-<Route path="/products" element={<ProductsPage />} />
+;<Route path="/products" element={<ProductsPage />} />
 ```
 
 ### Validation Rules
 
 **Product Validation:**
+
 - SKU: Required, unique, alphanumeric, max 50 chars
 - Name: Required, min 2 chars, max 200 chars
 - Price: Required, must be >= 0
 - Reorder Level: Integer >= 0
 
 **Stock Transaction Validation:**
+
 - Quantity: Required, cannot be 0
 - Type: Must be 'IN', 'OUT', or 'ADJUSTMENT'
 - For 'OUT': new quantity cannot be negative
@@ -371,6 +404,7 @@ export default function ProductsPage() {
 ### Error Handling
 
 **Standard Error Response:**
+
 ```typescript
 {
   error: "User-friendly message",
@@ -380,6 +414,7 @@ export default function ProductsPage() {
 ```
 
 **Common HTTP Status Codes:**
+
 - 200: Success
 - 201: Created
 - 400: Bad Request (validation error)
@@ -397,6 +432,7 @@ export default function ProductsPage() {
 ## Future Enhancements
 
 ### Phase 4 (Post-Hackathon)
+
 - User authentication and roles
 - Barcode scanning integration
 - Export reports (CSV/PDF)
@@ -408,6 +444,7 @@ export default function ProductsPage() {
 ## Success Metrics
 
 ### Hackathon Demo Goals
+
 - All Phase 1-2 features functional
 - Clean, professional UI
 - 3-5 sample products with transactions
@@ -416,6 +453,7 @@ export default function ProductsPage() {
 - < 2 second load time
 
 ### Key Demo Scenarios
+
 1. Add new product
 2. Record stock transactions
 3. View dashboard with live metrics
@@ -427,6 +465,7 @@ export default function ProductsPage() {
 **For AI Assistants (Cursor/Claude/Copilot):**
 
 When implementing features, follow this flow:
+
 1. Backend: Create database schema → Add route handlers → Test endpoints
 2. Frontend: Create API client → Build custom hook → Create page component → Add route
 3. Maintain existing patterns from counter demo
@@ -434,6 +473,7 @@ When implementing features, follow this flow:
 5. Keep UI consistent with stone color palette and Tailwind classes
 
 **Project Structure Reference:**
+
 - Routes: `backend/routes/*.js`
 - Database: `backend/db/*.js`
 - API Clients: `frontend/src/api/*.ts`
@@ -456,7 +496,9 @@ chmod +x ./dev.sh
 **Status:** Development Ready
 
 #### 1. **Product Management**
+
 **User Stories:**
+
 - As a user, I want to add new products with details (name, SKU, description, category, price)
 - As a user, I want to edit existing product information
 - As a user, I want to delete products from the inventory
@@ -464,24 +506,26 @@ chmod +x ./dev.sh
 - As a user, I want to search products by name, SKU, or category
 
 **Technical Requirements:**
+
 ```typescript
 // Product Interface
 interface Product {
-  id: string;                    // UUID or auto-increment
-  sku: string;                   // Unique product code
-  name: string;                  // Product name
-  description: string | null;    // Optional description
-  category: string;              // Product category
-  price: number;                 // Decimal price
-  cost: number;                  // Cost price
-  supplier: string | null;       // Supplier name
-  reorderLevel: number;          // Minimum stock alert level
-  createdAt: string;            // ISO timestamp
-  updatedAt: string;            // ISO timestamp
+  id: string // UUID or auto-increment
+  sku: string // Unique product code
+  name: string // Product name
+  description: string | null // Optional description
+  category: string // Product category
+  price: number // Decimal price
+  cost: number // Cost price
+  supplier: string | null // Supplier name
+  reorderLevel: number // Minimum stock alert level
+  createdAt: string // ISO timestamp
+  updatedAt: string // ISO timestamp
 }
 ```
 
 **API Endpoints:**
+
 - `POST /api/products` - Create new product
 - `GET /api/products` - List all products (with pagination & filters)
 - `GET /api/products/:id` - Get single product details
@@ -490,7 +534,9 @@ interface Product {
 - `GET /api/products/search?q=<query>` - Search products
 
 #### 2. **Inventory Tracking**
+
 **User Stories:**
+
 - As a user, I want to view current stock levels for all products
 - As a user, I want to add stock (stock-in operation)
 - As a user, I want to remove stock (stock-out operation)
@@ -499,31 +545,33 @@ interface Product {
 - As a user, I want to receive alerts when stock falls below reorder level
 
 **Technical Requirements:**
+
 ```typescript
 // Stock Interface
 interface Stock {
-  productId: string;
-  quantity: number;              // Current quantity
-  location: string;              // Warehouse/shelf location
-  lastUpdated: string;
+  productId: string
+  quantity: number // Current quantity
+  location: string // Warehouse/shelf location
+  lastUpdated: string
 }
 
 // Stock Transaction Interface
 interface StockTransaction {
-  id: string;
-  productId: string;
-  type: 'IN' | 'OUT' | 'ADJUSTMENT';
-  quantity: number;              // Positive or negative
-  previousQuantity: number;
-  newQuantity: number;
-  reason: string;                // "Purchase", "Sale", "Damaged", etc.
-  reference: string | null;      // PO number, invoice, etc.
-  performedBy: string;           // User identifier
-  timestamp: string;
+  id: string
+  productId: string
+  type: "IN" | "OUT" | "ADJUSTMENT"
+  quantity: number // Positive or negative
+  previousQuantity: number
+  newQuantity: number
+  reason: string // "Purchase", "Sale", "Damaged", etc.
+  reference: string | null // PO number, invoice, etc.
+  performedBy: string // User identifier
+  timestamp: string
 }
 ```
 
 **API Endpoints:**
+
 - `GET /api/stock` - Get all stock levels
 - `GET /api/stock/:productId` - Get stock for specific product
 - `POST /api/stock/transaction` - Record stock movement
@@ -531,7 +579,9 @@ interface StockTransaction {
 - `GET /api/stock/low-stock` - Get products below reorder level
 
 #### 3. **Dashboard & Analytics**
+
 **User Stories:**
+
 - As a user, I want to see total inventory value at a glance
 - As a user, I want to see the number of unique products
 - As a user, I want to see products running low on stock
@@ -539,46 +589,52 @@ interface StockTransaction {
 - As a user, I want to see top-selling products
 
 **Technical Requirements:**
+
 ```typescript
 // Dashboard Metrics Interface
 interface DashboardMetrics {
-  totalProducts: number;
-  totalStockValue: number;        // Sum of (quantity × price)
-  lowStockCount: number;          // Products below reorder level
-  outOfStockCount: number;        // Products with 0 quantity
-  recentTransactions: StockTransaction[];
+  totalProducts: number
+  totalStockValue: number // Sum of (quantity × price)
+  lowStockCount: number // Products below reorder level
+  outOfStockCount: number // Products with 0 quantity
+  recentTransactions: StockTransaction[]
   topProducts: Array<{
-    product: Product;
-    stockLevel: number;
-    value: number;
-  }>;
+    product: Product
+    stockLevel: number
+    value: number
+  }>
 }
 ```
 
 **API Endpoints:**
+
 - `GET /api/dashboard/metrics` - Get all dashboard statistics
 - `GET /api/dashboard/recent-activity` - Last 10 transactions
 
 #### 4. **Categories Management**
+
 **User Stories:**
+
 - As a user, I want to create product categories
 - As a user, I want to view all categories
 - As a user, I want to edit/delete categories
 - As a user, I want to see product count per category
 
 **Technical Requirements:**
+
 ```typescript
 // Category Interface
 interface Category {
-  id: string;
-  name: string;
-  description: string | null;
-  productCount: number;
-  createdAt: string;
+  id: string
+  name: string
+  description: string | null
+  productCount: number
+  createdAt: string
 }
 ```
 
 **API Endpoints:**
+
 - `POST /api/categories` - Create category
 - `GET /api/categories` - List all categories
 - `PUT /api/categories/:id` - Update category
@@ -591,6 +647,7 @@ interface Category {
 ### **SQLite Tables**
 
 #### **products**
+
 ```sql
 CREATE TABLE products (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -613,6 +670,7 @@ CREATE INDEX idx_products_name ON products(name);
 ```
 
 #### **stock**
+
 ```sql
 CREATE TABLE stock (
   product_id INTEGER PRIMARY KEY,
@@ -626,6 +684,7 @@ CREATE INDEX idx_stock_quantity ON stock(quantity);
 ```
 
 #### **stock_transactions**
+
 ```sql
 CREATE TABLE stock_transactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -647,6 +706,7 @@ CREATE INDEX idx_transactions_type ON stock_transactions(type);
 ```
 
 #### **categories**
+
 ```sql
 CREATE TABLE categories (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -665,6 +725,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 ### **Design System**
 
 #### **Color Palette**
+
 - **Primary**: Stone 900 (`#1c1917`) - Headers, CTAs
 - **Secondary**: Stone 500-600 - Body text
 - **Background**: White with Stone 50 accents
@@ -674,6 +735,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 - **Info**: Blue 500 - Info messages
 
 #### **Typography**
+
 - **Headings**: Bold, tracking-tight
 - **Body**: Base size (16px), relaxed line-height
 - **Code/Monospace**: For SKU, IDs, technical info
@@ -681,6 +743,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 #### **Components Needed**
 
 1. **Product Card**
+
    - Product image placeholder
    - Name, SKU, Category
    - Current stock level with color coding
@@ -688,6 +751,7 @@ CREATE INDEX idx_categories_name ON categories(name);
    - Quick action buttons (Edit, Delete, Adjust Stock)
 
 2. **Data Table**
+
    - Sortable columns
    - Pagination controls
    - Search/filter bar
@@ -695,6 +759,7 @@ CREATE INDEX idx_categories_name ON categories(name);
    - Bulk actions
 
 3. **Forms**
+
    - Add/Edit Product form
    - Stock adjustment modal
    - Category management form
@@ -702,12 +767,14 @@ CREATE INDEX idx_categories_name ON categories(name);
    - Loading states on submit
 
 4. **Dashboard Widgets**
+
    - Metric cards (total products, value, low stock count)
    - Recent activity feed
    - Stock level charts
    - Quick action tiles
 
 5. **Modal Dialogs**
+
    - Confirmation dialogs (delete actions)
    - Stock transaction form
    - Product quick view
@@ -723,6 +790,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 ## 🔄 User Workflows
 
 ### **1. Adding a New Product**
+
 1. Navigate to Products page
 2. Click "Add Product" button
 3. Fill in product form:
@@ -739,6 +807,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 7. Initial stock transaction recorded
 
 ### **2. Recording Stock Movement**
+
 1. Navigate to product details or inventory page
 2. Click "Adjust Stock" on a product
 3. Modal opens with current stock displayed
@@ -751,6 +820,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 10. If stock below reorder level, alert displayed
 
 ### **3. Viewing Dashboard**
+
 1. User lands on dashboard (home page)
 2. Sees key metrics at top:
    - Total products
@@ -764,6 +834,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 4. Click on any metric to navigate to detailed view
 
 ### **4. Searching Products**
+
 1. Use search bar in header or products page
 2. Enter search term (name, SKU, or category)
 3. Results filter in real-time
@@ -775,6 +846,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 ## 🔐 Data Validation Rules
 
 ### **Product Validation**
+
 - `sku`: Required, unique, alphanumeric with hyphens, max 50 chars
 - `name`: Required, min 2 chars, max 200 chars
 - `price`: Required, must be >= 0
@@ -783,6 +855,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 - `category_id`: Must reference existing category
 
 ### **Stock Transaction Validation**
+
 - `product_id`: Must reference existing product
 - `quantity`: Required, integer, cannot be 0
 - `type`: Must be 'IN', 'OUT', or 'ADJUSTMENT'
@@ -790,6 +863,7 @@ CREATE INDEX idx_categories_name ON categories(name);
 - For 'OUT' type: new quantity cannot be negative
 
 ### **Category Validation**
+
 - `name`: Required, unique, min 2 chars, max 100 chars
 
 ---
@@ -797,16 +871,18 @@ CREATE INDEX idx_categories_name ON categories(name);
 ## 🚨 Error Handling
 
 ### **Backend Error Responses**
+
 ```typescript
 interface ErrorResponse {
-  error: string;              // User-friendly message
-  code: string;               // Error code (e.g., "PRODUCT_NOT_FOUND")
-  details?: any;              // Optional validation details
-  timestamp: string;
+  error: string // User-friendly message
+  code: string // Error code (e.g., "PRODUCT_NOT_FOUND")
+  details?: any // Optional validation details
+  timestamp: string
 }
 ```
 
 ### **Common Error Scenarios**
+
 - **404 Not Found**: Product/Category doesn't exist
 - **409 Conflict**: Duplicate SKU, category name
 - **400 Bad Request**: Validation errors
@@ -814,6 +890,7 @@ interface ErrorResponse {
 - **503 Service Unavailable**: Database connection lost
 
 ### **Frontend Error Display**
+
 - Toast notifications for success/error
 - Inline form validation errors
 - Error boundary for React component failures
@@ -825,7 +902,9 @@ interface ErrorResponse {
 ## 🧪 Testing Requirements
 
 ### **Backend Tests**
+
 1. **Unit Tests** (for database functions)
+
    - Test CRUD operations on products
    - Test stock transaction logic
    - Test calculation functions (total value, etc.)
@@ -837,7 +916,9 @@ interface ErrorResponse {
    - Test transaction atomicity
 
 ### **Frontend Tests**
+
 1. **Component Tests**
+
    - Test form submissions
    - Test data display
    - Test user interactions
@@ -849,6 +930,7 @@ interface ErrorResponse {
    - Form submissions with API
 
 ### **Manual Testing Checklist**
+
 - [ ] Add product with all fields
 - [ ] Add product with minimum required fields
 - [ ] Edit product details
@@ -869,12 +951,14 @@ interface ErrorResponse {
 ## 📈 Performance Targets
 
 ### **Backend Performance**
+
 - API response time: < 100ms for simple queries
 - API response time: < 500ms for complex aggregations
 - Database queries: Use indexes for all lookups
 - Handle 100 concurrent requests (sufficient for hackathon demo)
 
 ### **Frontend Performance**
+
 - Initial page load: < 2 seconds
 - Route transitions: < 100ms
 - Form submissions: Optimistic UI updates
@@ -882,6 +966,7 @@ interface ErrorResponse {
 - Search: Debounce input (300ms delay)
 
 ### **Database Optimization**
+
 - Use prepared statements (better-sqlite3 default)
 - Create indexes on foreign keys and search columns
 - Use transactions for multi-step operations
@@ -892,38 +977,46 @@ interface ErrorResponse {
 ## 🔮 Future Enhancements (Post-Hackathon)
 
 ### **Phase 3: Advanced Features**
+
 1. **User Authentication**
+
    - Multi-user support
    - Role-based access (Admin, Manager, Viewer)
    - Audit trail with user tracking
 
 2. **Reporting**
+
    - Stock valuation reports
    - Transaction history exports (CSV/PDF)
    - Low stock notifications
    - Sales trend analysis
 
 3. **Barcode Integration**
+
    - Barcode scanning for products
    - Quick stock lookup via scanner
    - Label printing
 
 4. **Multi-Location Support**
+
    - Multiple warehouses
    - Inter-warehouse transfers
    - Location-based stock levels
 
 5. **Purchase Orders**
+
    - Create POs for suppliers
    - Track PO status
    - Auto-update stock on PO receipt
 
 6. **Mobile App**
+
    - React Native mobile version
    - Stock counting on mobile
    - Quick product lookup
 
 7. **Notifications**
+
    - Email alerts for low stock
    - WebSocket real-time updates
    - Daily stock summary emails
@@ -940,12 +1033,14 @@ interface ErrorResponse {
 ### **Code Standards**
 
 #### **TypeScript**
+
 - Use strict mode
 - Define interfaces for all data structures
 - Avoid `any` type - use `unknown` or proper types
 - Use optional chaining and nullish coalescing
 
 #### **React**
+
 - Use functional components with hooks
 - Keep components small and focused
 - Extract reusable logic into custom hooks
@@ -953,6 +1048,7 @@ interface ErrorResponse {
 - Implement proper error boundaries
 
 #### **API Design**
+
 - Follow REST conventions
 - Use proper HTTP methods (GET, POST, PUT, DELETE)
 - Return consistent JSON structure
@@ -960,6 +1056,7 @@ interface ErrorResponse {
 - Use plural nouns for endpoints (/products, not /product)
 
 #### **Database**
+
 - Use parameterized queries (SQL injection prevention)
 - Use transactions for multi-table operations
 - Add indexes for performance
@@ -967,6 +1064,7 @@ interface ErrorResponse {
 - Handle constraint violations gracefully
 
 ### **File Naming Conventions**
+
 - Components: PascalCase (e.g., `ProductCard.tsx`)
 - Hooks: camelCase with 'use' prefix (e.g., `useProducts.ts`)
 - API modules: camelCase (e.g., `productApi.ts`)
@@ -974,6 +1072,7 @@ interface ErrorResponse {
 - Database modules: camelCase (e.g., `productQueries.js`)
 
 ### **Git Workflow**
+
 - Main branch: `master` (current)
 - Feature branches: `feature/product-management`, `feature/stock-tracking`
 - Commit messages: Conventional commits format
@@ -987,6 +1086,7 @@ interface ErrorResponse {
 ## 📦 Deployment Strategy
 
 ### **Development Environment**
+
 - Use `./dev.sh` for local development
 - Frontend: `http://localhost:5173`
 - Backend: `http://localhost:4000`
@@ -995,6 +1095,7 @@ interface ErrorResponse {
 ### **Production Deployment Options**
 
 #### **Option 1: Simple VPS (DigitalOcean, Linode)**
+
 1. Build frontend: `npm run build` in frontend/
 2. Serve static files with Express or Nginx
 3. Run backend with PM2 for process management
@@ -1003,18 +1104,21 @@ interface ErrorResponse {
 6. Configure SSL with Let's Encrypt
 
 #### **Option 2: Vercel + Heroku**
+
 - Frontend: Deploy to Vercel
 - Backend: Deploy to Heroku with SQLite
 - Note: SQLite file won't persist on Heroku (ephemeral filesystem)
 - Consider migration to PostgreSQL for Heroku
 
 #### **Option 3: Docker Deployment**
+
 - Create Dockerfile for frontend and backend
 - Use Docker Compose for local testing
 - Deploy to any cloud provider (AWS, GCP, Azure)
 - Mount volume for SQLite persistence
 
 ### **Environment Variables**
+
 ```env
 # Backend
 PORT=4000
@@ -1031,6 +1135,7 @@ VITE_API_BASE_URL=https://api.yourdomain.com
 ## 🎯 Success Metrics
 
 ### **Hackathon Demo Criteria**
+
 1. **Functionality**: All Phase 2 core features working
 2. **UI/UX**: Clean, professional interface
 3. **Performance**: No lag, smooth interactions
@@ -1039,6 +1144,7 @@ VITE_API_BASE_URL=https://api.yourdomain.com
 6. **Documentation**: Clear README and this PRD
 
 ### **Key Demo Scenarios**
+
 1. Show dashboard with metrics
 2. Add 3-5 sample products
 3. Perform stock transactions
@@ -1054,6 +1160,7 @@ VITE_API_BASE_URL=https://api.yourdomain.com
 ### **Existing Template Endpoints (Reference)**
 
 #### **Health Check**
+
 ```
 GET /api/health
 Response: {
@@ -1066,6 +1173,7 @@ Response: {
 ```
 
 #### **Counter Demo (Template)**
+
 ```
 GET /api/counter
 Response: { value: 0 }
@@ -1083,6 +1191,7 @@ Response: { value: 0 }
 ### **Required New Endpoints for StockMaster**
 
 Follow the same pattern as counter endpoints:
+
 - Create route files in `backend/routes/`
 - Import and use in `backend/app.js`
 - Create corresponding database functions in `backend/db/`
@@ -1099,12 +1208,14 @@ Follow the same pattern as counter endpoints:
 When building StockMaster features, follow this project structure:
 
 1. **Backend First Approach**
+
    - Create database schema in `backend/db/sqlite.js`
    - Add route handlers in `backend/routes/`
    - Register routes in `backend/app.js`
    - Test endpoints with curl or Postman
 
 2. **Frontend Integration**
+
    - Create API client functions in `frontend/src/api/`
    - Build custom hooks in `frontend/src/hooks/`
    - Create page components in `frontend/src/pages/`
@@ -1112,12 +1223,14 @@ When building StockMaster features, follow this project structure:
    - Style with Tailwind CSS classes (follow existing patterns)
 
 3. **Maintain Consistency**
+
    - Use same error handling pattern as counter example
    - Follow same loading/saving state management
    - Keep same visual design language
    - Maintain responsive grid layouts
 
 4. **Database Patterns**
+
    - Use prepared statements (like counter example)
    - Initialize tables on startup
    - Use transactions for complex operations
@@ -1134,6 +1247,7 @@ When building StockMaster features, follow this project structure:
 ## 📋 Implementation Checklist
 
 ### **Phase 1: Setup** ✅
+
 - [x] Project structure initialized
 - [x] Frontend and backend configured
 - [x] Development script working
@@ -1143,6 +1257,7 @@ When building StockMaster features, follow this project structure:
 ### **Phase 2: Core Features** 🚧
 
 #### **Database Schema**
+
 - [ ] Create products table
 - [ ] Create stock table
 - [ ] Create stock_transactions table
@@ -1151,6 +1266,7 @@ When building StockMaster features, follow this project structure:
 - [ ] Add foreign key constraints
 
 #### **Backend - Products**
+
 - [ ] POST /api/products (create)
 - [ ] GET /api/products (list with pagination)
 - [ ] GET /api/products/:id (get single)
@@ -1159,6 +1275,7 @@ When building StockMaster features, follow this project structure:
 - [ ] GET /api/products/search (search)
 
 #### **Backend - Stock**
+
 - [ ] GET /api/stock (all stock levels)
 - [ ] GET /api/stock/:productId (single product stock)
 - [ ] POST /api/stock/transaction (record movement)
@@ -1166,16 +1283,19 @@ When building StockMaster features, follow this project structure:
 - [ ] GET /api/stock/low-stock (alerts)
 
 #### **Backend - Categories**
+
 - [ ] POST /api/categories (create)
 - [ ] GET /api/categories (list)
 - [ ] PUT /api/categories/:id (update)
 - [ ] DELETE /api/categories/:id (delete)
 
 #### **Backend - Dashboard**
+
 - [ ] GET /api/dashboard/metrics (statistics)
 - [ ] GET /api/dashboard/recent-activity (transactions)
 
 #### **Frontend - Products**
+
 - [ ] Product list page with table
 - [ ] Add product form/modal
 - [ ] Edit product form/modal
@@ -1185,17 +1305,20 @@ When building StockMaster features, follow this project structure:
 - [ ] Pagination controls
 
 #### **Frontend - Stock**
+
 - [ ] Stock levels display
 - [ ] Stock transaction form/modal
 - [ ] Transaction history view
 - [ ] Low stock alerts widget
 
 #### **Frontend - Categories**
+
 - [ ] Category management page
 - [ ] Add/Edit category form
 - [ ] Category filter dropdown
 
 #### **Frontend - Dashboard**
+
 - [ ] Metric cards
 - [ ] Recent activity feed
 - [ ] Low stock products list
@@ -1203,6 +1326,7 @@ When building StockMaster features, follow this project structure:
 - [ ] Replace counter demo with real dashboard
 
 #### **Polish & Testing**
+
 - [ ] Error handling all endpoints
 - [ ] Loading states all actions
 - [ ] Form validation
@@ -1217,11 +1341,13 @@ When building StockMaster features, follow this project structure:
 ## 📞 Support & Resources
 
 ### **Project Resources**
+
 - **Repository**: https://github.com/ayuxy027/Odoo-Hackathon
 - **Branch**: master
 - **Local Path**: `d:\Hackathon\Odoo\Odoo-Hackathon`
 
 ### **Technology Documentation**
+
 - React 19: https://react.dev
 - TypeScript: https://www.typescriptlang.org
 - Vite: https://vite.dev
@@ -1230,6 +1356,7 @@ When building StockMaster features, follow this project structure:
 - better-sqlite3: https://github.com/WiseLibs/better-sqlite3
 
 ### **Development Tips**
+
 - Use Chrome DevTools for debugging
 - Check browser console for frontend errors
 - Check terminal for backend errors
@@ -1248,6 +1375,7 @@ The existing template provides a solid foundation with routing, state management
 Follow the implementation checklist, maintain the established code patterns, and leverage the detailed API specifications to ensure consistent, maintainable code. The modular structure allows for parallel development of frontend and backend features.
 
 **Key Priorities:**
+
 1. Complete Phase 2 core features (Products, Stock, Dashboard)
 2. Ensure responsive, professional UI
 3. Implement robust error handling
@@ -1259,4 +1387,5 @@ Good luck with your hackathon! 🚀
 ---
 
 **Document Version History**
+
 - v1.0.0 (Nov 22, 2025) - Initial PRD creation based on StockMaster requirements and existing template analysis
