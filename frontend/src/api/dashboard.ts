@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface DashboardKPIs {
   totalProducts: number;
@@ -27,7 +27,7 @@ export interface LowStockItem {
 }
 
 export async function fetchDashboardKPIs(): Promise<DashboardKPIs> {
-  const response = await fetch(`${API_BASE}/api/dashboard/kpis`);
+  const response = await authenticatedFetch('/api/dashboard/kpis');
   if (!response.ok) {
     throw new Error("Failed to fetch dashboard KPIs");
   }
@@ -35,7 +35,7 @@ export async function fetchDashboardKPIs(): Promise<DashboardKPIs> {
 }
 
 export async function fetchRecentActivity(): Promise<RecentActivity[]> {
-  const response = await fetch(`${API_BASE}/api/dashboard/recent-activity`);
+  const response = await authenticatedFetch('/api/dashboard/recent-activity');
   if (!response.ok) {
     throw new Error("Failed to fetch recent activity");
   }
@@ -43,7 +43,7 @@ export async function fetchRecentActivity(): Promise<RecentActivity[]> {
 }
 
 export async function fetchLowStockItems(): Promise<LowStockItem[]> {
-  const response = await fetch(`${API_BASE}/api/dashboard/low-stock-items`);
+  const response = await authenticatedFetch('/api/dashboard/low-stock-items');
   if (!response.ok) {
     throw new Error("Failed to fetch low stock items");
   }

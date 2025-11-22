@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 import logo from "@/assets/logo.png";
 
@@ -10,6 +11,7 @@ export const Navbar = () => {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const location = useLocation();
+  const { isAuthenticated, user, logout } = useAuth();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -80,8 +82,8 @@ export const Navbar = () => {
               key={link.to}
               to={link.to}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive(link.to)
-                ? "bg-indigo-600 text-white"
-                : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
                 }`}
             >
               {link.label}
@@ -178,11 +180,38 @@ export const Navbar = () => {
         </div>
       </nav>
 
-      {/* Sign Up Button - Desktop */}
-      <div className="absolute right-4 sm:right-6 hidden lg:block z-10">
-        <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg shadow-md transition-all">
-          Sign Up
-        </Button>
+      {/* Auth Buttons - Desktop */}
+      <div className="absolute right-4 sm:right-6 hidden lg:flex items-center gap-2 z-10">
+        {isAuthenticated ? (
+          <>
+            <span className="text-sm text-gray-700">
+              {user?.firstName} {user?.lastName}
+            </span>
+            <Button
+              onClick={logout}
+              variant="outline"
+              className="px-4 py-2 rounded-lg shadow-md transition-all"
+            >
+              Logout
+            </Button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">
+              <Button
+                variant="outline"
+                className="px-4 py-2 rounded-lg shadow-md transition-all"
+              >
+                Login
+              </Button>
+            </Link>
+            <Link to="/register">
+              <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg shadow-md transition-all">
+                Sign Up
+              </Button>
+            </Link>
+          </>
+        )}
       </div>
 
       {/* Mobile menu toggle */}
@@ -206,8 +235,8 @@ export const Navbar = () => {
                   to={link.to}
                   onClick={closeMenu}
                   className={`block px-2 py-2 rounded-md text-sm transition-colors ${isActive(link.to)
-                    ? "bg-indigo-50 text-indigo-600 font-medium"
-                    : "text-gray-700 hover:bg-gray-100"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
                     }`}
                 >
                   {link.label}
@@ -223,8 +252,8 @@ export const Navbar = () => {
                   to={link.to}
                   onClick={closeMenu}
                   className={`block px-2 py-2 rounded-md text-sm transition-colors ${isActive(link.to)
-                    ? "bg-indigo-50 text-indigo-600 font-medium"
-                    : "text-gray-700 hover:bg-gray-100"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
                     }`}
                 >
                   {link.label}
@@ -240,8 +269,8 @@ export const Navbar = () => {
                   to={link.to}
                   onClick={closeMenu}
                   className={`block px-2 py-2 rounded-md text-sm transition-colors ${isActive(link.to)
-                    ? "bg-indigo-50 text-indigo-600 font-medium"
-                    : "text-gray-700 hover:bg-gray-100"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-100"
                     }`}
                 >
                   {link.label}
@@ -249,10 +278,37 @@ export const Navbar = () => {
               ))}
             </div>
 
-            <div className="pt-2 border-t border-gray-200">
-              <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
-                Sign Up
-              </Button>
+            <div className="pt-2 border-t border-gray-200 space-y-2">
+              {isAuthenticated ? (
+                <>
+                  <div className="px-2 py-2 text-sm text-gray-700">
+                    {user?.firstName} {user?.lastName}
+                  </div>
+                  <Button
+                    onClick={() => {
+                      logout();
+                      closeMenu();
+                    }}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    Logout
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" onClick={closeMenu}>
+                    <Button variant="outline" className="w-full">
+                      Login
+                    </Button>
+                  </Link>
+                  <Link to="/register" onClick={closeMenu}>
+                    <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+                      Sign Up
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

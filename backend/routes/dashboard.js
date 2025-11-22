@@ -1,7 +1,11 @@
 const express = require('express');
 const { db } = require('../db/sqlite');
+const { verifyToken } = require('../middleware/auth');
 
 const router = express.Router();
+
+// All dashboard routes require authentication
+router.use(verifyToken);
 
 // Get dashboard KPIs
 router.get('/dashboard/kpis', (req, res) => {

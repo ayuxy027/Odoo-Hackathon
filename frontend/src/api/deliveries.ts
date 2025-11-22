@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface Delivery {
   id: number;
@@ -23,7 +23,7 @@ export interface UpdateDeliveryRequest {
 }
 
 export async function fetchDeliveries(): Promise<Delivery[]> {
-  const response = await fetch(`${API_BASE}/api/deliveries`);
+  const response = await authenticatedFetch('/api/deliveries');
   if (!response.ok) {
     throw new Error("Failed to fetch deliveries");
   }
@@ -31,7 +31,7 @@ export async function fetchDeliveries(): Promise<Delivery[]> {
 }
 
 export async function fetchDelivery(id: number): Promise<Delivery> {
-  const response = await fetch(`${API_BASE}/api/deliveries/${id}`);
+  const response = await authenticatedFetch(`/api/deliveries/${id}`);
   if (!response.ok) {
     throw new Error("Failed to fetch delivery");
   }
@@ -39,9 +39,8 @@ export async function fetchDelivery(id: number): Promise<Delivery> {
 }
 
 export async function createDelivery(data: CreateDeliveryRequest): Promise<Delivery> {
-  const response = await fetch(`${API_BASE}/api/deliveries`, {
+  const response = await authenticatedFetch('/api/deliveries', {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -51,9 +50,8 @@ export async function createDelivery(data: CreateDeliveryRequest): Promise<Deliv
 }
 
 export async function updateDelivery(id: number, data: UpdateDeliveryRequest): Promise<Delivery> {
-  const response = await fetch(`${API_BASE}/api/deliveries/${id}`, {
+  const response = await authenticatedFetch(`/api/deliveries/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -63,7 +61,7 @@ export async function updateDelivery(id: number, data: UpdateDeliveryRequest): P
 }
 
 export async function validateDelivery(id: number): Promise<Delivery> {
-  const response = await fetch(`${API_BASE}/api/deliveries/${id}/validate`, {
+  const response = await authenticatedFetch(`/api/deliveries/${id}/validate`, {
     method: "POST",
   });
   if (!response.ok) {
@@ -73,7 +71,7 @@ export async function validateDelivery(id: number): Promise<Delivery> {
 }
 
 export async function deleteDelivery(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/deliveries/${id}`, {
+  const response = await authenticatedFetch(`/api/deliveries/${id}`, {
     method: "DELETE",
   });
   if (!response.ok) {

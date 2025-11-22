@@ -1,7 +1,11 @@
 const express = require('express');
 const { db } = require('../db/sqlite');
+const { verifyToken } = require('../middleware/auth');
 
 const router = express.Router();
+
+// All product routes require authentication
+router.use(verifyToken);
 
 // Get all products with stock information
 router.get('/products', (req, res) => {

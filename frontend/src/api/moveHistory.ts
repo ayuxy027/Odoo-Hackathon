@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface MoveHistoryEntry {
   id: number;
@@ -27,11 +27,10 @@ export async function fetchMoveHistory(filters?: MoveHistoryFilters): Promise<Mo
   if (filters?.endDate) params.append("endDate", filters.endDate);
   if (filters?.product) params.append("product", filters.product);
 
-  const url = `${API_BASE}/api/move-history${params.toString() ? `?${params.toString()}` : ""}`;
-  const response = await fetch(url);
+  const url = `/api/move-history${params.toString() ? `?${params.toString()}` : ""}`;
+  const response = await authenticatedFetch(url);
   if (!response.ok) {
     throw new Error("Failed to fetch move history");
   }
   return response.json();
 }
-

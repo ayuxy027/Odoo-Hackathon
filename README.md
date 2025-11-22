@@ -1,34 +1,30 @@
-React + Vite + SQLite Template
-===============
+# Inventory Management System
+### Odoo x SPIT Hackathon 2025
 
-This is a small, **Hackathon‑ready Starter** I mostly use as my **Go‑to Template** when I need to spin up a
-Full‑stack app quickly. Nothing fancy, just a clean React frontend and a simple SQLite‑backed API that
-work nicely together.
+**A real-time inventory solution transforming manual processes into a seamless digital experience.**
 
-**Stack**
+---
 
-- **Frontend**: React 19 + TypeScript + Vite + Tailwind
-- **Backend**: Node + Express + SQLite (`better-sqlite3`)
-- **DX**: Single `./dev.sh` script from the repo root
+## 🔧 Key Features
+- **Real-time Dashboard** - Live KPIs and inventory overview
+- **Product Management** - SKU tracking with categories and reordering rules
+- **Operations** - Receipts, deliveries, transfers, and stock adjustments  
+- **History Tracking** - Complete audit trail of all inventory movements
+- **Multi-Warehouse** - Support for multiple storage locations
+- **Health Monitoring** - Comprehensive system status checks
 
-**Run it**
+---
 
+## 🚀 Quick Setup
 ```bash
-chmod +x ./dev.sh   # first time only
-./dev.sh            # starts backend on :4000 and Vite on :5173
+chmod +x ./dev.sh   # First time only
+./dev.sh            # Starts backend (:4000) & frontend (:5173)
 ```
+Open `http://localhost:5173` to start managing inventory like a pro!
 
-Then open `http://localhost:5173` – the home page counter is fully backed by SQLite.
+---
 
-**Project layout**
-
-- `frontend/` – React app (landing UI in `src/App.tsx`, hooks in `src/hooks/*`, API clients in `src/api/*`).
-- `backend/` – Express app (`server.js`, `app.js`, `routes/*`, `db/sqlite.js`).
-- `dev.sh` – Helper to install deps (on first run) and start both apps.
-
-Start editing UI in `frontend/src/App.tsx` and backend logic in `backend/routes/` / `backend/db/sqlite.js`.
-
-**Pro Tip**
-
-- For a growing project, create a `docs/` directory (e.g. `docs/architecture.md`, `docs/api.md`) and link to those files from here.
-- Keep this README as the quick “how to run + where to edit” entry point, and push deeper explanations into `docs/`.
+## 🛠️ Tech Stack
+- **Frontend**: React 19, TypeScript, Tailwind CSS
+- **Backend**: Node.js, Express.js, SQLite (better-sqlite3)
+- **Architecture**: RESTful APIs with full CRUD operations

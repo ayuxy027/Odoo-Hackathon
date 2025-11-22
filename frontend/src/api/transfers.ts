@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface InternalTransfer {
   id: number;
@@ -24,7 +24,7 @@ export interface UpdateTransferRequest {
 }
 
 export async function fetchTransfers(): Promise<InternalTransfer[]> {
-  const response = await fetch(`${API_BASE}/api/transfers`);
+  const response = await authenticatedFetch('/api/transfers');
   if (!response.ok) {
     throw new Error("Failed to fetch transfers");
   }
@@ -32,9 +32,8 @@ export async function fetchTransfers(): Promise<InternalTransfer[]> {
 }
 
 export async function createTransfer(data: CreateTransferRequest): Promise<InternalTransfer> {
-  const response = await fetch(`${API_BASE}/api/transfers`, {
+  const response = await authenticatedFetch('/api/transfers', {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -44,9 +43,8 @@ export async function createTransfer(data: CreateTransferRequest): Promise<Inter
 }
 
 export async function updateTransfer(id: number, data: UpdateTransferRequest): Promise<InternalTransfer> {
-  const response = await fetch(`${API_BASE}/api/transfers/${id}`, {
+  const response = await authenticatedFetch(`/api/transfers/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -56,7 +54,7 @@ export async function updateTransfer(id: number, data: UpdateTransferRequest): P
 }
 
 export async function deleteTransfer(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/transfers/${id}`, {
+  const response = await authenticatedFetch(`/api/transfers/${id}`, {
     method: "DELETE",
   });
   if (!response.ok) {
@@ -65,7 +63,7 @@ export async function deleteTransfer(id: number): Promise<void> {
 }
 
 export async function validateTransfer(id: number): Promise<InternalTransfer> {
-  const response = await fetch(`${API_BASE}/api/transfers/${id}/validate`, {
+  const response = await authenticatedFetch(`/api/transfers/${id}/validate`, {
     method: "POST",
   });
   if (!response.ok) {
@@ -73,4 +71,3 @@ export async function validateTransfer(id: number): Promise<InternalTransfer> {
   }
   return response.json();
 }
-

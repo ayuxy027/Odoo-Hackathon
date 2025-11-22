@@ -1,7 +1,11 @@
 const express = require('express')
 const { getCounterValue, setCounterValue } = require('../db/sqlite')
+const { verifyToken } = require('../middleware/auth')
 
 const router = express.Router()
+
+// All counter routes require authentication
+router.use(verifyToken)
 
 router.get('/counter', (_req, res) => {
   const value = getCounterValue()

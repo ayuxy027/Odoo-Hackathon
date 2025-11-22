@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface Receipt {
   id: number;
@@ -23,7 +23,7 @@ export interface UpdateReceiptRequest {
 }
 
 export async function fetchReceipts(): Promise<Receipt[]> {
-  const response = await fetch(`${API_BASE}/api/receipts`);
+  const response = await authenticatedFetch('/api/receipts');
   if (!response.ok) {
     throw new Error("Failed to fetch receipts");
   }
@@ -31,7 +31,7 @@ export async function fetchReceipts(): Promise<Receipt[]> {
 }
 
 export async function fetchReceipt(id: number): Promise<Receipt> {
-  const response = await fetch(`${API_BASE}/api/receipts/${id}`);
+  const response = await authenticatedFetch(`/api/receipts/${id}`);
   if (!response.ok) {
     throw new Error("Failed to fetch receipt");
   }
@@ -39,9 +39,8 @@ export async function fetchReceipt(id: number): Promise<Receipt> {
 }
 
 export async function createReceipt(data: CreateReceiptRequest): Promise<Receipt> {
-  const response = await fetch(`${API_BASE}/api/receipts`, {
+  const response = await authenticatedFetch('/api/receipts', {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -51,9 +50,8 @@ export async function createReceipt(data: CreateReceiptRequest): Promise<Receipt
 }
 
 export async function updateReceipt(id: number, data: UpdateReceiptRequest): Promise<Receipt> {
-  const response = await fetch(`${API_BASE}/api/receipts/${id}`, {
+  const response = await authenticatedFetch(`/api/receipts/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -63,7 +61,7 @@ export async function updateReceipt(id: number, data: UpdateReceiptRequest): Pro
 }
 
 export async function validateReceipt(id: number): Promise<Receipt> {
-  const response = await fetch(`${API_BASE}/api/receipts/${id}/validate`, {
+  const response = await authenticatedFetch(`/api/receipts/${id}/validate`, {
     method: "POST",
   });
   if (!response.ok) {
@@ -73,7 +71,7 @@ export async function validateReceipt(id: number): Promise<Receipt> {
 }
 
 export async function deleteReceipt(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/receipts/${id}`, {
+  const response = await authenticatedFetch(`/api/receipts/${id}`, {
     method: "DELETE",
   });
   if (!response.ok) {

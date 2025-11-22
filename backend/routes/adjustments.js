@@ -1,7 +1,11 @@
 const express = require('express');
 const { db } = require('../db/sqlite');
+const { verifyToken } = require('../middleware/auth');
 
 const router = express.Router();
+
+// All adjustment routes require authentication
+router.use(verifyToken);
 
 // Helper function to get document type ID by name
 function getDocumentTypeIdByName(name) {
@@ -313,83 +317,86 @@ router.post('/adjustments/:id/validate', (req, res) => {
   const adjustmentId = parseInt(req.params.id);
 
   try {
-    // Start a transaction
-    db.prepare('BEGIN TRANSACTION').run();
+    // Check if already in a transaction (better-sqlite3 doesn't support nested transactions)
+    // Use a transaction wrapper that handles this safely
+    const transaction = db.transaction(() => {
+      // Get the adjustment details
+      const adjustment = db.prepare(`
+        SELECT
+          sd.id,
+          sd.status_id,
+          sd.source_warehouse_id as warehouse_id,
+          sd.old_quantity,
+          sd.new_quantity,
+          sdi.product_id,
+          dt.name as document_type,
+          s.name as status
+        FROM stock_documents sd
+        JOIN document_types dt ON sd.document_type_id = dt.id
+        JOIN statuses s ON sd.status_id = s.id
+        JOIN stock_document_items sdi ON sd.id = sdi.document_id
+        WHERE dt.name = 'adjustment' AND sd.id = ?
+      `).get(adjustmentId);
 
-    // Get the adjustment details
-    const adjustment = db.prepare(`
-      SELECT
-        sd.id,
-        sd.status_id,
-        sd.source_warehouse_id as warehouse_id,
-        sd.old_quantity,
-        sd.new_quantity,
-        sdi.product_id,
-        dt.name as document_type,
-        s.name as status
-      FROM stock_documents sd
-      JOIN document_types dt ON sd.document_type_id = dt.id
-      JOIN statuses s ON sd.status_id = s.id
-      JOIN stock_document_items sdi ON sd.id = sdi.document_id
-      WHERE dt.name = 'adjustment' AND sd.id = ?
-    `).get(adjustmentId);
+      if (!adjustment) {
+        throw new Error('Adjustment not found');
+      }
 
-    if (!adjustment) {
-      return res.status(404).json({ error: 'Adjustment not found' });
-    }
+      // Check if already processed or canceled
+      if (adjustment.status === 'done' || adjustment.status === 'canceled') {
+        throw new Error('Adjustment already processed or canceled');
+      }
 
-    // Check if already processed or canceled
-    if (adjustment.status === 'done' || adjustment.status === 'canceled') {
-      return res.status(400).json({ error: 'Adjustment already processed or canceled' });
-    }
+      // Get done status ID
+      const doneStatusId = getStatusIdByName('done');
+      if (!doneStatusId) {
+        throw new Error('Done status not found');
+      }
 
-    // Get done status ID
-    const doneStatusId = getStatusIdByName('done');
-    if (!doneStatusId) {
-      throw new Error('Done status not found');
-    }
+      // Get the current stock value before the adjustment
+      const currentStockResult = db.prepare(`
+        SELECT quantity FROM stock WHERE product_id = ? AND warehouse_id = ?
+      `).get(adjustment.product_id, adjustment.warehouse_id);
 
-    // Get the current stock value before the adjustment
-    const currentStockResult = db.prepare(`
-      SELECT quantity FROM stock WHERE product_id = ? AND warehouse_id = ?
-    `).get(adjustment.product_id, adjustment.warehouse_id);
+      const currentStock = currentStockResult ? currentStockResult.quantity : 0;
 
-    const currentStock = currentStockResult ? currentStockResult.quantity : 0;
+      // Update stock to the new quantity
+      db.prepare(`
+        INSERT OR REPLACE INTO stock (product_id, warehouse_id, quantity, last_updated)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+      `).run(adjustment.product_id, adjustment.warehouse_id, adjustment.new_quantity);
 
-    // Update stock to the new quantity
-    db.prepare(`
-      INSERT OR REPLACE INTO stock (product_id, warehouse_id, quantity, last_updated)
-      VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-    `).run(adjustment.product_id, adjustment.warehouse_id, adjustment.new_quantity);
+      // Create transaction record
+      db.prepare(`
+        INSERT INTO stock_transactions
+        (product_id, document_id, transaction_type, quantity, source_warehouse_id,
+         destination_warehouse_id, previous_quantity, new_quantity, reason, reference, user_id)
+        VALUES (?, ?, 'ADJUSTMENT', ?, ?, ?,
+          ?, ?, ?, 'ADJ-' || ?, 1)
+      `).run(
+        adjustment.product_id,
+        adjustmentId,
+        adjustment.new_quantity - currentStock, // The actual difference from current stock
+        adjustment.warehouse_id,
+        adjustment.warehouse_id, // Same warehouse for adjustments
+        currentStock, // Previous quantity
+        adjustment.new_quantity, // New quantity
+        'Stock adjustment: ' + (adjustment.new_quantity > currentStock ? 'Increase' : 'Decrease'), // Reason
+        adjustmentId
+      );
 
-    // Create transaction record
-    db.prepare(`
-      INSERT INTO stock_transactions
-      (product_id, document_id, transaction_type, quantity, source_warehouse_id,
-       destination_warehouse_id, previous_quantity, new_quantity, reason, reference, user_id)
-      VALUES (?, ?, 'ADJUSTMENT', ?, ?, ?,
-        ?, ?, ?, 'ADJ-' || ?, 1)
-    `).run(
-      adjustment.product_id,
-      adjustmentId,
-      adjustment.new_quantity - currentStock, // The actual difference from current stock
-      adjustment.warehouse_id,
-      adjustment.warehouse_id, // Same warehouse for adjustments
-      currentStock, // Previous quantity
-      adjustment.new_quantity, // New quantity
-      'Stock adjustment: ' + (adjustment.new_quantity > currentStock ? 'Increase' : 'Decrease'), // Reason
-      adjustmentId
-    );
+      // Update adjustment status to done
+      db.prepare(`
+        UPDATE stock_documents
+        SET status_id = ?, validated_at = CURRENT_TIMESTAMP, validated_by = 1
+        WHERE id = ?
+      `).run(doneStatusId, adjustmentId);
 
-    // Update adjustment status to done
-    db.prepare(`
-      UPDATE stock_documents
-      SET status_id = ?, validated_at = CURRENT_TIMESTAMP, validated_by = 1
-      WHERE id = ?
-    `).run(doneStatusId, adjustmentId);
+      return adjustmentId;
+    });
 
-    // Commit transaction
-    db.prepare('COMMIT').run();
+    // Execute the transaction
+    transaction();
 
     // Return updated adjustment
     const updatedAdjustment = db.prepare(`
@@ -416,11 +423,14 @@ router.post('/adjustments/:id/validate', (req, res) => {
 
     res.json(updatedAdjustment);
   } catch (error) {
-    // Rollback transaction on error
-    db.prepare('ROLLBACK').run();
-
     console.error('Error validating adjustment:', error);
-    res.status(500).json({ error: 'Failed to validate adjustment' });
+    if (error.message === 'Adjustment not found') {
+      return res.status(404).json({ error: error.message });
+    }
+    if (error.message === 'Adjustment already processed or canceled') {
+      return res.status(400).json({ error: error.message });
+    }
+    res.status(500).json({ error: 'Failed to validate adjustment: ' + error.message });
   }
 });
 

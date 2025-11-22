@@ -1,12 +1,24 @@
 #!/usr/bin/env bash
 
-simply run ./
+# Simply run ./dev.sh to start the development environment
 
 set -e
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 cd "$ROOT_DIR"
+
+# Backend Environment Variables
+export PORT=4000
+export SUPABASE_URL=https://mrzvkpylkqlipwgmxyup.supabase.co
+export SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yenZrcHlsa3FsaXB3Z214eXVwIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2MzgwNzYxMCwiZXhwIjoyMDc5MzgzNjEwfQ.Dd4q5PiuVMwOQQhcKAZAZVpd20W1K_gnwugeOeBzXyo
+export SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yenZrcHlsa3FsaXB3Z214eXVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4MDc2MTAsImV4cCI6MjA3OTM4MzYxMH0.pUz2cyTwarH6qyh46gJFSSTMPcUt8aCEFZsNtmjuIjE
+export JWT_SECRET=your-jwt-secret-here
+
+# Frontend Environment Variables
+export VITE_SUPABASE_URL=https://mrzvkpylkqlipwgmxyup.supabase.co
+export VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yenZrcHlsa3FsaXB3Z214eXVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4MDc2MTAsImV4cCI6MjA3OTM4MzYxMH0.pUz2cyTwarH6qyh46gJFSSTMPcUt8aCEFZsNtmjuIjE
+export VITE_API_URL=http://localhost:4000
 
 echo "==> Starting Dev environment"
 

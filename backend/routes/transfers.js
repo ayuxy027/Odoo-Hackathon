@@ -1,7 +1,11 @@
 const express = require('express');
 const { db } = require('../db/sqlite');
+const { verifyToken } = require('../middleware/auth');
 
 const router = express.Router();
+
+// All transfer routes require authentication
+router.use(verifyToken);
 
 // Helper function to get document type ID by name
 function getDocumentTypeIdByName(name) {
@@ -109,12 +113,18 @@ router.post('/transfers', (req, res) => {
     // Start a transaction
     db.prepare('BEGIN TRANSACTION').run();
     
-    // Verify warehouses exist
-    const sourceWarehouse = db.prepare('SELECT id FROM warehouses WHERE name = ?').get(source);
-    const destWarehouse = db.prepare('SELECT id FROM warehouses WHERE name = ?').get(destination);
+    // Verify warehouses exist (case-insensitive search)
+    const sourceWarehouse = db.prepare('SELECT id, name FROM warehouses WHERE LOWER(name) = LOWER(?)').get(source);
+    const destWarehouse = db.prepare('SELECT id, name FROM warehouses WHERE LOWER(name) = LOWER(?)').get(destination);
     
     if (!sourceWarehouse || !destWarehouse) {
-      throw new Error('Source or destination warehouse does not exist');
+      db.prepare('ROLLBACK').run();
+      const allWarehouses = db.prepare('SELECT DISTINCT name FROM warehouses ORDER BY name').all();
+      const availableWarehouses = [...new Set(allWarehouses.map(w => w.name))];
+      return res.status(400).json({ 
+        error: 'Source or destination warehouse does not exist',
+        availableWarehouses: availableWarehouses
+      });
     }
     
     if (sourceWarehouse.id === destWarehouse.id) {

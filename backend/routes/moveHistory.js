@@ -1,7 +1,11 @@
 const express = require('express');
 const { db } = require('../db/sqlite');
+const { verifyToken } = require('../middleware/auth');
 
 const router = express.Router();
+
+// All move history routes require authentication
+router.use(verifyToken);
 
 // Get move history with optional filters
 router.get('/move-history', (req, res) => {

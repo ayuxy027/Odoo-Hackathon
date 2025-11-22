@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface Product {
   id: number;
@@ -37,7 +37,7 @@ export interface UpdateProductRequest {
 }
 
 export async function fetchProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_BASE}/api/products`);
+  const response = await authenticatedFetch('/api/products');
   if (!response.ok) {
     throw new Error("Failed to fetch products");
   }
@@ -45,7 +45,7 @@ export async function fetchProducts(): Promise<Product[]> {
 }
 
 export async function fetchProduct(id: number): Promise<Product> {
-  const response = await fetch(`${API_BASE}/api/products/${id}`);
+  const response = await authenticatedFetch(`/api/products/${id}`);
   if (!response.ok) {
     throw new Error("Failed to fetch product");
   }
@@ -53,9 +53,8 @@ export async function fetchProduct(id: number): Promise<Product> {
 }
 
 export async function createProduct(data: CreateProductRequest): Promise<Product> {
-  const response = await fetch(`${API_BASE}/api/products`, {
+  const response = await authenticatedFetch('/api/products', {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -65,9 +64,8 @@ export async function createProduct(data: CreateProductRequest): Promise<Product
 }
 
 export async function updateProduct(id: number, data: UpdateProductRequest): Promise<Product> {
-  const response = await fetch(`${API_BASE}/api/products/${id}`, {
+  const response = await authenticatedFetch(`/api/products/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -77,7 +75,7 @@ export async function updateProduct(id: number, data: UpdateProductRequest): Pro
 }
 
 export async function deleteProduct(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/products/${id}`, {
+  const response = await authenticatedFetch(`/api/products/${id}`, {
     method: "DELETE",
   });
   if (!response.ok) {
@@ -86,9 +84,8 @@ export async function deleteProduct(id: number): Promise<void> {
 }
 
 export async function updateProductStock(id: number, quantity: number, warehouseId?: number): Promise<Product> {
-  const response = await fetch(`${API_BASE}/api/products/${id}/stock`, {
+  const response = await authenticatedFetch(`/api/products/${id}/stock`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ quantity, warehouseId }),
   });
   if (!response.ok) {
@@ -99,9 +96,8 @@ export async function updateProductStock(id: number, quantity: number, warehouse
 
 export async function updateProductStatus(id: number, status: "ready" | "low" | "out"): Promise<Product> {
   try {
-    const response = await fetch(`${API_BASE}/api/products/${id}/status`, {
+    const response = await authenticatedFetch(`/api/products/${id}/status`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
     

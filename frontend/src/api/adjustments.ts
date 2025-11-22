@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL;
+import { authenticatedFetch, API_BASE } from './utils';
 
 export interface StockAdjustment {
   id: number;
@@ -32,7 +32,7 @@ export interface UpdateAdjustmentRequest {
 }
 
 export async function fetchAdjustments(): Promise<StockAdjustment[]> {
-  const response = await fetch(`${API_BASE}/api/adjustments`);
+  const response = await authenticatedFetch('/api/adjustments');
   if (!response.ok) {
     throw new Error("Failed to fetch adjustments");
   }
@@ -40,9 +40,8 @@ export async function fetchAdjustments(): Promise<StockAdjustment[]> {
 }
 
 export async function createAdjustment(data: CreateAdjustmentRequest): Promise<StockAdjustment> {
-  const response = await fetch(`${API_BASE}/api/adjustments`, {
+  const response = await authenticatedFetch('/api/adjustments', {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -52,9 +51,8 @@ export async function createAdjustment(data: CreateAdjustmentRequest): Promise<S
 }
 
 export async function updateAdjustment(id: number, data: UpdateAdjustmentRequest): Promise<StockAdjustment> {
-  const response = await fetch(`${API_BASE}/api/adjustments/${id}`, {
+  const response = await authenticatedFetch(`/api/adjustments/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!response.ok) {
@@ -64,7 +62,7 @@ export async function updateAdjustment(id: number, data: UpdateAdjustmentRequest
 }
 
 export async function deleteAdjustment(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/adjustments/${id}`, {
+  const response = await authenticatedFetch(`/api/adjustments/${id}`, {
     method: "DELETE",
   });
   if (!response.ok) {
@@ -73,7 +71,7 @@ export async function deleteAdjustment(id: number): Promise<void> {
 }
 
 export async function validateAdjustment(id: number): Promise<StockAdjustment> {
-  const response = await fetch(`${API_BASE}/api/adjustments/${id}/validate`, {
+  const response = await authenticatedFetch(`/api/adjustments/${id}/validate`, {
     method: "POST",
   });
   if (!response.ok) {
@@ -81,4 +79,3 @@ export async function validateAdjustment(id: number): Promise<StockAdjustment> {
   }
   return response.json();
 }
-
