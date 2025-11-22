@@ -1,11 +1,9 @@
 import * as React from "react";
-import { PanelLeft, X } from "lucide-react";
+import { PanelLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
-
-const SIDEBAR_WIDTH = "256px";
 
 type SidebarContextType = {
   isOpen: boolean;
@@ -26,8 +24,8 @@ export function useSidebar() {
 
 interface SidebarProviderProps {
   children: React.ReactNode;
-    defaultOpen?: boolean;
-  }
+  defaultOpen?: boolean;
+}
 
 export function SidebarProvider({ children, defaultOpen = true }: SidebarProviderProps) {
   const isMobile = useIsMobile();
@@ -84,13 +82,13 @@ export function Sidebar({ children, className, ...props }: SidebarProps) {
 export function SidebarHeader({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cn("flex items-center gap-2 p-6 border-b border-sidebar-border", className)} {...props}>
-          {children}
+      {children}
     </div>
   );
 }
 
 export function SidebarContent({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
+  return (
     <div className={cn("flex-1 overflow-y-auto p-4", className)} {...props}>
       {children}
     </div>
@@ -98,7 +96,7 @@ export function SidebarContent({ children, className, ...props }: React.HTMLAttr
 }
 
 export function SidebarGroup({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
+  return (
     <div className={cn("mb-6", className)} {...props}>
       {children}
     </div>
@@ -114,7 +112,7 @@ export function SidebarGroupLabel({ children, className, ...props }: React.HTMLA
 }
 
 export function SidebarGroupContent({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
+  return (
     <div className={cn("space-y-1", className)} {...props}>
       {children}
     </div>
@@ -131,7 +129,7 @@ export function SidebarMenu({ children, className, ...props }: React.HTMLAttribu
 
 export function SidebarMenuItem({ children, className, ...props }: React.HTMLAttributes<HTMLLIElement>) {
   return (
-    <li className={cn("", className)} {...props}>
+    <li className={className} {...props}>
       {children}
     </li>
   );
@@ -139,17 +137,15 @@ export function SidebarMenuItem({ children, className, ...props }: React.HTMLAtt
 
 interface SidebarMenuButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean;
-  isActive?: boolean;
 }
 
 export const SidebarMenuButton = React.forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
-  ({ className, asChild = false, isActive = false, children, ...props }, ref) => {
+  ({ className, asChild = false, children, ...props }, ref) => {
     if (asChild && React.isValidElement(children)) {
       return React.cloneElement(children, {
         className: cn(
           "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
           "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-          isActive && "bg-primary text-primary-foreground",
           className,
           children.props.className
         ),
@@ -163,7 +159,6 @@ export const SidebarMenuButton = React.forwardRef<HTMLButtonElement, SidebarMenu
         className={cn(
           "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
           "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-          isActive && "bg-primary text-primary-foreground",
           className
         )}
         {...props}
@@ -176,16 +171,7 @@ export const SidebarMenuButton = React.forwardRef<HTMLButtonElement, SidebarMenu
 SidebarMenuButton.displayName = "SidebarMenuButton";
 
 export function SidebarTrigger({ className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { toggle, isMobile } = useSidebar();
-
-  if (isMobile) {
-    return (
-      <Button variant="ghost" size="icon" className={cn("h-8 w-8", className)} onClick={toggle} {...props}>
-        <PanelLeft className="h-5 w-5" />
-        <span className="sr-only">Toggle Sidebar</span>
-      </Button>
-    );
-  }
+  const { toggle } = useSidebar();
 
   return (
     <Button variant="ghost" size="icon" className={cn("h-8 w-8", className)} onClick={toggle} {...props}>

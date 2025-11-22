@@ -2,21 +2,9 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { KPICard } from "@/components/KPICard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
-import { Package, AlertTriangle, ClipboardList, Truck, ArrowUpDown, TrendingUp } from "lucide-react";
+import { Package, AlertTriangle, ClipboardList, Truck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const recentActivity = [
-  { id: 1, type: "Receipt", ref: "RCP-2024-001", status: "done" as const, date: "2024-01-15", items: 12 },
-  { id: 2, type: "Delivery", ref: "DEL-2024-045", status: "ready" as const, date: "2024-01-15", items: 8 },
-  { id: 3, type: "Receipt", ref: "RCP-2024-002", status: "waiting" as const, date: "2024-01-14", items: 25 },
-  { id: 4, type: "Delivery", ref: "DEL-2024-046", status: "done" as const, date: "2024-01-14", items: 5 },
-];
-
-const lowStockItems = [
-  { name: "Steel Rods 6mm", current: 15, minimum: 50, unit: "pcs" },
-  { name: "Cement Bags", current: 8, minimum: 20, unit: "bags" },
-  { name: "Paint White 5L", current: 3, minimum: 10, unit: "cans" },
-];
+import { recentActivity, lowStockItems } from "@/lib/data";
 
 export default function Dashboard() {
   return (

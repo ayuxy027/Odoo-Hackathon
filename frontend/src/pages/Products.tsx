@@ -4,14 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, Package } from "lucide-react";
-
-const products = [
-  { id: 1, name: "Steel Rods 6mm", sku: "STL-6MM-001", category: "Raw Materials", stock: 150, unit: "pcs", status: "ready" as const },
-  { id: 2, name: "Cement Bags 50kg", sku: "CMT-50KG-001", category: "Building Materials", stock: 8, unit: "bags", status: "low" as const },
-  { id: 3, name: "Paint White 5L", sku: "PNT-WHT-5L", category: "Finishing", stock: 3, unit: "cans", status: "low" as const },
-  { id: 4, name: "Wooden Planks 2x4", sku: "WOD-2X4-001", category: "Raw Materials", stock: 0, unit: "pcs", status: "out" as const },
-  { id: 5, name: "Nails 3 inch", sku: "NLS-3IN-001", category: "Hardware", stock: 5000, unit: "pcs", status: "ready" as const },
-];
+import { products } from "@/lib/data";
 
 export default function Products() {
   return (

@@ -4,14 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, ClipboardList } from "lucide-react";
-
-const receipts = [
-  { id: 1, ref: "RCP-2024-001", supplier: "Steel Suppliers Inc.", date: "2024-01-15", items: 12, status: "done" as const },
-  { id: 2, ref: "RCP-2024-002", supplier: "Building Materials Co.", date: "2024-01-14", items: 25, status: "waiting" as const },
-  { id: 3, ref: "RCP-2024-003", supplier: "Hardware Wholesale", date: "2024-01-13", items: 8, status: "ready" as const },
-  { id: 4, ref: "RCP-2024-004", supplier: "Paint Supplies Ltd.", date: "2024-01-12", items: 15, status: "draft" as const },
-  { id: 5, ref: "RCP-2024-005", supplier: "Cement Depot", date: "2024-01-11", items: 30, status: "done" as const },
-];
+import { receipts } from "@/lib/data";
 
 export default function Receipts() {
   return (

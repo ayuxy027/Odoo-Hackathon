@@ -4,14 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, Truck } from "lucide-react";
-
-const deliveries = [
-  { id: 1, ref: "DEL-2024-045", customer: "Construction Site A", date: "2024-01-15", items: 8, status: "ready" as const },
-  { id: 2, ref: "DEL-2024-046", customer: "Retail Store B", date: "2024-01-14", items: 5, status: "done" as const },
-  { id: 3, ref: "DEL-2024-047", customer: "Warehouse C", date: "2024-01-13", items: 12, status: "waiting" as const },
-  { id: 4, ref: "DEL-2024-048", customer: "Project Site D", date: "2024-01-12", items: 20, status: "draft" as const },
-  { id: 5, ref: "DEL-2024-049", customer: "Client E", date: "2024-01-11", items: 3, status: "done" as const },
-];
+import { deliveries } from "@/lib/data";
 
 export default function Deliveries() {
   return (
